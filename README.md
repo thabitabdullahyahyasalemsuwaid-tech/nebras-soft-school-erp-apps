@@ -1,8 +1,8 @@
 # Nebras Soft — Multi-Tenant Offline-First School ERP (5-App Ecosystem)
 
-A lightweight, **Zero-Trust**, **Offline-First** School Management Ecosystem engineered to operate reliably in low-connectivity environments with intermittent electricity and internet access. Built as single-file HTML5/CSS3/Vanilla JS clients packaged into native Android APKs, backed by a zero-cost serverless architecture (**Google Apps Script**, **Firebase Realtime Database**, and a **Termux WhatsApp Automation Bridge**).
+A complete, lightweight, **Zero-Trust**, **Offline-First** School Management Ecosystem engineered to operate reliably in low-connectivity environments with intermittent electricity and internet access. Built as single-file HTML5/CSS3/Vanilla JS clients packaged into native Android APKs, backed by a zero-cost serverless architecture (**Google Apps Script**, **Firebase Realtime Database**, and a **Termux WhatsApp Automation Bridge**).
 
-> **Backend & Automation Repository:** *(Link your Backend GitHub repository here)*
+> **Backend & Automation Repository:** [`nebras-soft-school-erp-backend`](https://github.com/thabitabdullahyahyasalemsuwaid-tech/nebras-soft-school-erp-backend)
 
 ---
 
@@ -22,10 +22,10 @@ To enforce strict Role-Based Access Control (RBAC) and eliminate privilege escal
 | # | Application | Directory | Core Responsibilities | Status |
 | :---: | :--- | :--- | :--- | :---: |
 | 1 | **Principal & Vice Principal App** | `principal-app/` | Executive dashboard, full staff/student/parent CRUD & soft-delete archiving, class & subject assignment, dual-lock control sheet approval, PIN-protected financial approvals, announcements, and system locks (`423`). | ✅ **v1.7.0 (Production)** |
-| 2 | **Teacher App** | `teacher-app/` | Fast offline daily attendance, monthly grade entry, and homework/behavior notes scoped strictly to assigned classes. | 🚧 In Progress |
-| 3 | **Control Committee App** | `control-app/` | Exam grading, blind-number processing, and `headLocked` verification prior to principal release. | ⏳ Planned |
-| 4 | **Accountant App** | `accountant-app/` | Tuition fees, payment receipts, discount/refund requests, and daily financial reconciliation. | ⏳ Planned |
-| 5 | **Parent Portal App** | `parent-app/` | Read-only access to children's attendance, published exam results, fee statements, and school notices. | ⏳ Planned |
+| 2 | **Teacher App** | `teacher-app/` | Fast offline daily attendance with live summary, monthly & year-work grade entry (with exam-absent toggle), and homework/behavior notes scoped strictly to assigned classes. | ✅ **v1.1.1 (Production)** |
+| 3 | **Control Committee App** | `control-app/` | Final exam grading, blind-number (secret code) processing, grade sheet verification, and Control Head lock (`headLocked`) prior to principal release. | ✅ **v1.0.0 (Production)** |
+| 4 | **Accountant App** | `accountant-app/` | Tuition fee management, official payment receipts, discount/refund workflow requests, and daily financial reconciliation. | ✅ **v1.0.0 (Production)** |
+| 5 | **Parent Portal App** | `parent-app/` | Read-only access to children's daily attendance, dual-locked published exam results, fee statements, homework, and school notices. | ✅ **v1.0.0 (Production)** |
 
 ---
 
@@ -35,7 +35,7 @@ To enforce strict Role-Based Access Control (RBAC) and eliminate privilege escal
 - **Zero-Trust & Cross-User Isolation:** Every queued payload is bound to `ownerUser` and dynamically refreshed with the active `sessionToken`, preventing cross-account queue hijacking on shared devices.
 - **Network & Server Resilience:** Hardened `fetch` requests with `AbortController` timeouts (15s), safe JSON parsing against captive portals/HTML error pages (`502`), and structured handling of `401` (Session Expired), `402` (License Expired), and `423` (System Vacation/Grade Lock).
 - **XSS-Free & WebView-Safe UI:** 100% safe DOM rendering (`textContent` / `createElement` — zero `innerHTML`), custom HTML confirmation modals (preventing broken native `window.confirm` in Android WebView), and `Double-Submit` form guards.
-- **Automated WhatsApp Delivery:** Integrated with a local **Termux** bridge featuring an `expiresAt` TTL (12 hours) to prevent delayed midnight broadcasts after extended offline outages.
+- **Smart WhatsApp TTL Protection:** Integrated with a local **Termux** bridge featuring an `expiresAt` TTL (12 hours) that cancels stale WhatsApp alerts upon late reconnection while still preserving core attendance and academic records in the database.
 
 ---
 
@@ -45,8 +45,17 @@ Before packaging any client (`*/index.html`) into an Android APK for a school de
 
 ```javascript
 const APP_CONFIG = {
-  API_URL: "[https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec](https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec)",
+  API_URL: "https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec",
   SCHOOL_ID: "YOUR_SCHOOL_ID",
-  APP_ROLE: "PRINCIPAL",
-  APP_VERSION: "1.7.0"
+  APP_ROLE: "PRINCIPAL", // PRINCIPAL | TEACHER | CONTROL | ACCOUNTANT | PARENT
+  APP_VERSION: "1.0.0"
 };
+```
+
+---
+
+## Author & Maintainer
+
+**Thabit Abdullah Yahya Salem Suwaid**  
+Founder of **Thabit Tech** — Zabid, Yemen  
+Focus: Computer Science, Cybersecurity, Offline-First Mobile Systems & Serverless Architectures.
