@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>نبراس سوفت — تطبيق المحاسب</title>
+  <style>
+    :root {
+      --primary: #0f4c5c;
+      --primary-light: #0e7490;
+      --accent: #15803d;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 12px;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 78px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Top Header */
+    .topbar {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .topbar-title h1 { font-size: 16px; font-weight: 700; }
+    .topbar-title span { font-size: 12px; opacity: 0.85; display: block; margin-top: 2px; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; }
+    .dot.offline { background: #f87171; }
+    .dot.syncing { background: #fbbf24; }
+
+    /* Banners */
+    .banner { padding: 10px 14px; font-size: 13px; font-weight: 600; text-align: center; }
+    .banner.warn { background: #fef3c7; color: #92400e; border-bottom: 1px solid #fde68a; }
+    .banner.danger { background: #fee2e2; color: #991b1b; border-bottom: 1px solid #fecaca; }
+    .banner.info { background: #dbeafe; color: #1e40af; border-bottom: 1px solid #bfdbfe; }
+
+    /* Container & Cards */
+    .container { max-width: 720px; margin: 0 auto; padding: 14px; }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-title { font-size: 15px; font-weight: 700; color: var(--primary); }
+
+    /* Login */
+    .login-wrap { max-width: 400px; margin: 48px auto; padding: 16px; }
+    .login-brand { text-align: center; margin-bottom: 24px; }
+
+    .login-badge {
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 24px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    /* Forms */
+    .form-group { margin-bottom: 12px; }
+    .form-label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+
+    .textarea { resize: vertical; min-height: 70px; }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--primary-light);
+      box-shadow: 0 0 0 3px rgba(14, 116, 144, 0.14);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .btn-block { width: 100%; }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .stat-val { font-size: 16px; font-weight: 800; color: var(--primary); }
+    .stat-val.green { color: var(--accent); }
+    .stat-val.red { color: var(--danger); }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* List Rows */
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      background: #fff;
+    }
+
+    .item-row.selected {
+      border-color: var(--primary-light);
+      background: #ecfeff;
+    }
+
+    .item-info { flex: 1; min-width: 0; }
+    .item-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+    .mono-badge {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-top: 4px;
+      font-family: monospace;
+    }
+
+    .tag { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+    .tag-paid { background: #dcfce7; color: #166534; }
+    .tag-pending { background: #fef3c7; color: #92400e; }
+    .tag-due { background: #fee2e2; color: #991b1b; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px;
+      z-index: 50;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 6px 8px;
+      position: relative;
+    }
+
+    .nav-btn.active { color: var(--primary); }
+
+    .badge-count {
+      position: absolute;
+      top: 0;
+      left: 2px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 999px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 100;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+      max-width: 90%;
+      text-align: center;
+    }
+
+    /* Modals (WebView Safe) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 16px;
+    }
+
+    .modal-box {
+      background: #fff;
+      border-radius: 14px;
+      padding: 20px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; color: var(--primary); }
+    .modal-msg { font-size: 14px; color: var(--text); line-height: 1.6; margin-bottom: 16px; }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+    .receipt-box {
+      border: 2px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 14px;
+      background: #f8fafc;
+      margin-bottom: 14px;
+    }
+
+    .receipt-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 5px 0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .receipt-line:last-child { border-bottom: none; }
+  </style>
+</head>
+<body>
+
+  <!-- Login View -->
+  <div id="loginView" class="login-wrap">
+    <div class="login-brand">
+      <div class="login-badge">م</div>
+      <h2 style="font-size:19px; color:#0f4c5c;">تطبيق المحاسب</h2>
+      <p style="font-size:13px; color:#64748b; margin-top:4px;">نبراس سوفت — منظومة إدارة المدارس (v1.1.2)</p>
+    </div>
+
+    <div class="card">
+      <form id="loginForm">
+        <div class="form-group">
+          <label class="form-label" for="usernameInput">اسم المستخدم</label>
+          <input id="usernameInput" class="input" type="text" required autocomplete="username" placeholder="مثال: accountant1" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="passwordInput">كلمة المرور</label>
+          <input id="passwordInput" class="input" type="password" required autocomplete="current-password" placeholder="••••••••" />
+        </div>
+        <button id="loginBtn" type="submit" class="btn btn-primary btn-block">تسجيل الدخول</button>
+      </form>
+      <p id="loginError" class="hidden" style="color:#dc2626; font-size:13px; margin-top:10px; text-align:center; font-weight:600;"></p>
+    </div>
+  </div>
+
+  <!-- Main App View -->
+  <div id="appView" class="hidden">
+    <header class="topbar">
+      <div class="topbar-title">
+        <h1>الشؤون المالية والمحاسبة</h1>
+        <span id="headerSubtitle">المحاسب</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <div id="netStatus" class="status-pill">
+          <span id="netDot" class="dot"></span>
+          <span id="netText">متصل</span>
+        </div>
+        <button id="logoutBtn" class="btn btn-sm" style="background:rgba(255,255,255,0.16); color:#fff;">خروج</button>
+      </div>
+    </header>
+
+    <div id="systemBanner" class="banner hidden"></div>
+
+    <main class="container">
+      <!-- Tab 1: Tuition Fees & Payments -->
+      <section id="tabFees">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">تحصيل الرسوم الدراسية</span>
+            <button id="refreshStudentsBtn" class="btn btn-sm btn-outline">تحديث البيانات</button>
+          </div>
+          <div class="form-group" style="margin-bottom:10px;">
+            <input id="studentSearchInput" class="input" type="text" placeholder="ابحث باسم الطالب أو الصف..." />
+          </div>
+          <div id="studentsList" style="max-height:240px; overflow-y:auto;"></div>
+        </div>
+
+        <div id="paymentCard" class="card hidden">
+          <div class="card-header">
+            <span id="selectedStudentName" class="card-title">الطالب</span>
+            <span id="selectedStudentClass" class="mono-badge">الصف</span>
+          </div>
+
+          <div class="stats-grid" id="studentFeeStats"></div>
+          <div id="paidNotice" class="banner info hidden" style="border-radius:8px; margin-bottom:12px;">
+            الرسوم الدراسية مسددة بالكامل لهذا الطالب.
+          </div>
+
+          <form id="paymentForm">
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="payAmountInput">المبلغ المدفوع</label>
+                <input id="payAmountInput" class="input" type="number" min="0.01" step="0.01" required placeholder="0" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="payMethodSelect">طريقة الدفع</label>
+                <select id="payMethodSelect" class="select">
+                  <option value="CASH">نقداً (صندوق)</option>
+                  <option value="TRANSFER">تحويل بنكي / صرافة</option>
+                  <option value="CHECK">شيك</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="payNoteInput">ملاحظات (اختياري)</label>
+              <input id="payNoteInput" class="input" type="text" placeholder="مثال: قسط الشهر الأول / رقم الحوالة" />
+            </div>
+            <button id="submitPaymentBtn" type="submit" class="btn btn-accent btn-block">تسجيل الدفعة وإصدار الإيصال</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Tab 2: Discount / Refund Requests -->
+      <section id="tabRequests" class="hidden">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">رفع طلب خصم أو استرداد (لاعتماد المدير)</span>
+          </div>
+          <form id="requestForm">
+            <div class="form-group">
+              <label class="form-label" for="reqStudentSelect">الطالب</label>
+              <select id="reqStudentSelect" class="select" required></select>
+            </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="reqTypeSelect">نوع الطلب</label>
+                <select id="reqTypeSelect" class="select">
+                  <option value="DISCOUNT">طلب خصم دراسي</option>
+                  <option value="REFUND">طلب استرداد مبلغ</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="reqAmountInput">المبلغ</label>
+                <input id="reqAmountInput" class="input" type="number" min="0.01" step="0.01" required placeholder="0" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="reqReasonInput">السبب والمبرر (إلزامي)</label>
+              <textarea id="reqReasonInput" class="textarea" required placeholder="اذكر سبب الخصم أو الاسترداد بدقة..."></textarea>
+            </div>
+            <button id="submitReqBtn" type="submit" class="btn btn-warning btn-block">رفع الطلب لاعتماد المدير</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">سجل الطلبات المرفوعة</span>
+          </div>
+          <div id="requestsList"></div>
+        </div>
+      </section>
+
+      <!-- Tab 3: Daily Reconciliation -->
+      <section id="tabRecon" class="hidden">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">التسوية المالية اليومية</span>
+            <span id="reconDateBadge" class="mono-badge">اليوم</span>
+          </div>
+          <div class="stats-grid" id="reconStats"></div>
+          <div class="form-group">
+            <label class="form-label" for="reconNoteInput">ملاحظات إغلاق الصندوق اليومي</label>
+            <input id="reconNoteInput" class="input" type="text" placeholder="مثال: تم مطابقة النقدية وتسليمها للإدارة" />
+          </div>
+          <button id="submitReconBtn" class="btn btn-primary btn-block">إرسال التسوية اليومية</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">إيصالات اليوم المسجلة</span>
+          </div>
+          <div id="todayReceiptsList"></div>
+        </div>
+      </section>
+
+      <!-- Tab 4: Offline Sync Queue -->
+      <section id="tabQueue" class="hidden">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">طابور المزامنة المحلي</span>
+            <button id="syncNowBtn" class="btn btn-sm btn-accent">مزامنة الآن</button>
+          </div>
+          <div id="queueList"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="tabFees"><span>التحصيل</span></button>
+      <button class="nav-btn" data-tab="tabRequests"><span>خصم/استرداد</span></button>
+      <button class="nav-btn" data-tab="tabRecon"><span>التسوية</span></button>
+      <button class="nav-btn" data-tab="tabQueue">
+        <span>المزامنة</span>
+        <span id="queueBadge" class="badge-count hidden">0</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Confirm Modal -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div id="modalTitle" class="modal-title">تأكيد</div>
+      <div id="modalMsg" class="modal-msg"></div>
+      <div class="modal-actions">
+        <button id="modalCancelBtn" class="btn btn-outline btn-sm">إلغاء</button>
+        <button id="modalConfirmBtn" class="btn btn-primary btn-sm">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Official Receipt Modal -->
+  <div id="receiptBackdrop" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-title" style="text-align:center;">إيصال سداد رسوم دراسية</div>
+      <div id="receiptBody" class="receipt-box"></div>
+      <div class="modal-actions">
+        <button id="closeReceiptBtn" class="btn btn-primary btn-block">إغلاق الإيصال</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    "use strict";
+
+    // ==========================================
+    // 1. DEPLOYMENT CONFIGURATION
+    // ==========================================
+    const APP_CONFIG = {
+      API_URL: "https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec",
+      SCHOOL_ID: "YOUR_SCHOOL_ID",
+      APP_ROLE: "ACCOUNTANT",
+      APP_VERSION: "1.1.2",
+      REQUEST_TIMEOUT_MS: 15000,
+      CURRENCY: "ر.ي"
+    };
+
+    const STORAGE_KEYS = {
+      SESSION: "nebras_acc_session_v1_" + APP_CONFIG.SCHOOL_ID,
+      QUEUE: "nebras_acc_queue_v1_" + APP_CONFIG.SCHOOL_ID
+    };
+
+    const PERMANENT_REJECT_STATUSES = new Set([400, 403, 404, 422, 423]);
+
+    // ==========================================
+    // 2. STATE
+    // ==========================================
+    let state = {
+      session: null,
+      students: [],
+      selectedStudentId: "",
+      receipts: [],
+      requests: [],
+      isSyncing: false,
+      activeTab: "tabFees"
+    };
+
+    function resetMemoryState() {
+      state.students = [];
+      state.selectedStudentId = "";
+      state.receipts = [];
+      state.requests = [];
+      $("studentSearchInput").value = "";
+      $("paymentCard").classList.add("hidden");
+    }
+
+    // ==========================================
+    // 3. CSPRNG, PRECISION MATH & ISOLATED KEYS
+    // ==========================================
+    function roundMoney(n) {
+      return Math.round((Number(n) || 0) * 100) / 100;
+    }
+
+    function secureRandomInt(min, max) {
+      const range = max - min + 1;
+      if (window.crypto && window.crypto.getRandomValues) {
+        const arr = new Uint32Array(1);
+        window.crypto.getRandomValues(arr);
+        return min + (arr[0] % range);
+      }
+      return min + Math.floor(Math.random() * range);
+    }
+
+    function genIdempotencyKey(action) {
+      return action + "_" + Date.now() + "_" + secureRandomInt(100000, 999999);
+    }
+
+    function genReceiptNo() {
+      const d = new Date();
+      const ymd = String(d.getFullYear()).slice(2) + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+      return "REC-" + ymd + "-" + secureRandomInt(10000, 99999);
+    }
+
+    function getTodayISO() {
+      const d = new Date();
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+
+    function getDataCacheKey() {
+      const user = state.session ? state.session.username : "anon";
+      return "nebras_acc_data_" + APP_CONFIG.SCHOOL_ID + "_" + user;
+    }
+
+    function fmtMoney(n) {
+      return roundMoney(n).toLocaleString("en-US") + " " + APP_CONFIG.CURRENCY;
+    }
+
+    // ==========================================
+    // 4. SAFE DOM HELPERS (ZERO innerHTML)
+    // ==========================================
+    function $(id) { return document.getElementById(id); }
+
+    function clearEl(node) {
+      while (node.firstChild) node.removeChild(node.firstChild);
+    }
+
+    function createEl(tag, opts, children) {
+      const node = document.createElement(tag);
+      if (opts) {
+        if (opts.className) node.className = opts.className;
+        if (opts.text !== undefined) node.textContent = String(opts.text);
+        if (opts.attrs) {
+          Object.keys(opts.attrs).forEach(function (k) { node.setAttribute(k, opts.attrs[k]); });
+        }
+        if (opts.on) {
+          Object.keys(opts.on).forEach(function (ev) { node.addEventListener(ev, opts.on[ev]); });
+        }
+      }
+      if (Array.isArray(children)) {
+        children.forEach(function (ch) { if (ch) node.appendChild(ch); });
+      }
+      return node;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { t.classList.add("hidden"); }, 3400);
+    }
+
+    function showBanner(msg, type) {
+      const b = $("systemBanner");
+      if (!msg) {
+        b.classList.add("hidden");
+        b.textContent = "";
+        return;
+      }
+      b.className = "banner " + (type || "info");
+      b.textContent = msg;
+      b.classList.remove("hidden");
+    }
+
+    function showConfirm(title, message) {
+      return new Promise(function (resolve) {
+        $("modalTitle").textContent = title;
+        $("modalMsg").textContent = message;
+        $("modalBackdrop").classList.remove("hidden");
+
+        function cleanup(result) {
+          $("modalBackdrop").classList.add("hidden");
+          $("modalConfirmBtn").removeEventListener("click", onOk);
+          $("modalCancelBtn").removeEventListener("click", onCancel);
+          resolve(result);
+        }
+        function onOk() { cleanup(true); }
+        function onCancel() { cleanup(false); }
+
+        $("modalConfirmBtn").addEventListener("click", onOk);
+        $("modalCancelBtn").addEventListener("click", onCancel);
+      });
+    }
+
+    function showReceiptModal(rec) {
+      const body = $("receiptBody");
+      clearEl(body);
+      const methodMap = { CASH: "نقداً", TRANSFER: "تحويل", CHECK: "شيك" };
+      const rows = [
+        ["رقم الإيصال", rec.receiptNo],
+        ["التاريخ", rec.date],
+        ["اسم الطالب", rec.studentName],
+        ["المبلغ المدفوع", fmtMoney(rec.amount)],
+        ["طريقة الدفع", methodMap[rec.method] || rec.method],
+        ["المتبقي بعد السداد", fmtMoney(rec.remainingAfter)],
+        ["المحاسب", state.session ? state.session.fullName : ""],
+        ["ملاحظات", rec.note || "—"]
+      ];
+      rows.forEach(function (r) {
+        body.appendChild(createEl("div", { className: "receipt-line" }, [
+          createEl("span", { text: r[0], attrs: { style: "color:#64748b;" } }),
+          createEl("strong", { text: r[1] })
+        ]));
+      });
+      $("receiptBackdrop").classList.remove("hidden");
+    }
+
+    $("closeReceiptBtn").addEventListener("click", function () {
+      $("receiptBackdrop").classList.add("hidden");
+    });
+
+    function guardButton(btn, ms) {
+      btn.disabled = true;
+      setTimeout(function () {
+        btn.disabled = false;
+        renderSelectedStudentCard();
+      }, ms || 1200);
+    }
+
+    // ==========================================
+    // 5. STORAGE & QUEUE (STRICT FIFO + SNAPSHOT MERGE)
+    // ==========================================
+    function readJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    function writeJSON(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
+    }
+
+    function saveLocalDataCache() {
+      writeJSON(getDataCacheKey(), {
+        students: state.students,
+        receipts: state.receipts,
+        requests: state.requests
+      });
+    }
+
+    function getUserQueue() {
+      if (!state.session) return [];
+      const all = readJSON(STORAGE_KEYS.QUEUE, []);
+      return all.filter(function (item) { return item.ownerUser === state.session.username; });
+    }
+
+    function enqueueOperation(action, payload) {
+      if (!state.session) return;
+      const all = readJSON(STORAGE_KEYS.QUEUE, []);
+      all.push({
+        idempotencyKey: genIdempotencyKey(action),
+        ownerUser: state.session.username,
+        action: action,
+        payload: payload,
+        createdAt: new Date().toISOString()
+      });
+      writeJSON(STORAGE_KEYS.QUEUE, all);
+      updateQueueBadge();
+      renderQueue();
+      if (navigator.onLine) syncQueue();
+    }
+
+    function updateQueueBadge() {
+      const count = getUserQueue().length;
+      const badge = $("queueBadge");
+      if (count > 0) {
+        badge.textContent = String(count);
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
+
+    // ==========================================
+    // 6. HARDENED API CLIENT + ROLLBACKS
+    // ==========================================
+    async function apiCall(action, payload, idempotencyKey) {
+      const controller = new AbortController();
+      const timer = setTimeout(function () { controller.abort(); }, APP_CONFIG.REQUEST_TIMEOUT_MS);
+
+      const body = {
+        schoolId: APP_CONFIG.SCHOOL_ID,
+        appRole: APP_CONFIG.APP_ROLE,
+        appVersion: APP_CONFIG.APP_VERSION,
+        action: action,
+        sessionToken: state.session ? state.session.sessionToken : "",
+        idempotencyKey: idempotencyKey || genIdempotencyKey(action),
+        payload: payload || {}
+      };
+
+      try {
+        const res = await fetch(APP_CONFIG.API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(body),
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (_) {
+          throw { status: 502, message: "استجابة غير صالحة من الخادم" };
+        }
+
+        if (data.status === 401) {
+          handleSessionExpired();
+          throw { status: 401, message: "انتهت الجلسة، يرجى تسجيل الدخول مجدداً" };
+        }
+        if (data.status === 402) {
+          showBanner("تنبيه: انتهت صلاحية ترخيص المدرسة. يرجى التواصل مع الإدارة.", "danger");
+          throw { status: 402, message: data.message || "الترخيص منتهي" };
+        }
+        if (data.status === 423) {
+          showBanner("النظام المالي مقفل حالياً من قبل الإدارة (423).", "warn");
+          throw { status: 423, message: data.message || "النظام مقفل" };
+        }
+        if (!data.ok) {
+          throw { status: data.status || 400, message: data.message || "تعذر تنفيذ العملية" };
+        }
+        return data;
+      } catch (err) {
+        clearTimeout(timer);
+        if (err && err.name === "AbortError") {
+          throw { status: 408, message: "انتهت مهلة الاتصال بالخادم (15 ثانية)" };
+        }
+        throw err;
+      }
+    }
+
+    function rollbackRejectedPayment(payload) {
+      const st = state.students.find(function (s) { return s.studentId === payload.studentId; });
+      if (st) {
+        st.paidFees = roundMoney(Math.max(0, roundMoney(st.paidFees) - roundMoney(payload.amount)));
+      }
+      state.receipts = state.receipts.filter(function (r) { return r.receiptNo !== payload.receiptNo; });
+      saveLocalDataCache();
+      renderAll();
+    }
+
+    function rollbackRejectedRequest(payload) {
+      state.requests = state.requests.filter(function (r) { return r.requestId !== payload.requestId; });
+      saveLocalDataCache();
+      renderRequestsList();
+    }
+
+    async function syncQueue() {
+      if (state.isSyncing || !navigator.onLine || !state.session) return;
+      const snapshot = getUserQueue();
+      if (snapshot.length === 0) return;
+
+      state.isSyncing = true;
+      updateNetIndicator();
+
+      const completedKeys = new Set();
+      let failedCount = 0;
+      let rejectedCount = 0;
+
+      for (let i = 0; i < snapshot.length; i++) {
+        const item = snapshot[i];
+        try {
+          await apiCall(item.action, item.payload, item.idempotencyKey);
+          completedKeys.add(item.idempotencyKey);
+        } catch (err) {
+          const st = err ? err.status : 0;
+          if (PERMANENT_REJECT_STATUSES.has(st)) {
+            completedKeys.add(item.idempotencyKey);
+            rejectedCount++;
+            if (item.action === "RECORD_PAYMENT") {
+              rollbackRejectedPayment(item.payload);
+            } else if (item.action === "SUBMIT_FINANCE_REQUEST") {
+              rollbackRejectedRequest(item.payload);
+            }
+          } else {
+            failedCount++;
+            break;
+          }
+        }
+      }
+
+      const latestAll = readJSON(STORAGE_KEYS.QUEUE, []);
+      const remaining = latestAll.filter(function (op) { return !completedKeys.has(op.idempotencyKey); });
+      writeJSON(STORAGE_KEYS.QUEUE, remaining);
+
+      state.isSyncing = false;
+      updateNetIndicator();
+      updateQueueBadge();
+      renderQueue();
+
+      if (rejectedCount > 0) {
+        showToast("رُفضت " + rejectedCount + " عملية مالية من السيرفر وتم التراجع عنها");
+      } else if (completedKeys.size > 0 && failedCount === 0) {
+        showToast("تمت مزامنة " + completedKeys.size + " عملية بنجاح");
+      } else if (failedCount > 0) {
+        showToast("تعذرت المزامنة مؤقتاً، ستُعاد المحاولة عند استقرار الاتصال");
+      }
+    }
+
+    // ==========================================
+    // 7. AUTHENTICATION & SYNC-BEFORE-FETCH BOOTSTRAP
+    // ==========================================
+    function handleSessionExpired() {
+      state.session = null;
+      resetMemoryState();
+      localStorage.removeItem(STORAGE_KEYS.SESSION);
+      $("appView").classList.add("hidden");
+      $("loginView").classList.remove("hidden");
+      showToast("انتهت الجلسة، يرجى تسجيل الدخول");
+    }
+
+    $("loginForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const btn = $("loginBtn");
+      const errEl = $("loginError");
+      errEl.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "جاري التحقق...";
+
+      try {
+        const res = await apiCall("LOGIN", {
+          username: $("usernameInput").value.trim(),
+          password: $("passwordInput").value
+        });
+        state.session = {
+          username: res.user.username,
+          fullName: res.user.fullName || res.user.username,
+          sessionToken: res.sessionToken
+        };
+        writeJSON(STORAGE_KEYS.SESSION, state.session);
+        enterApp();
+      } catch (err) {
+        errEl.textContent = (err && err.message) ? err.message : "فشل تسجيل الدخول";
+        errEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "تسجيل الدخول";
+      }
+    });
+
+    $("logoutBtn").addEventListener("click", async function () {
+      const ok = await showConfirm("تسجيل الخروج", "هل تريد تسجيل الخروج من تطبيق المحاسب؟");
+      if (!ok) return;
+      state.session = null;
+      resetMemoryState();
+      localStorage.removeItem(STORAGE_KEYS.SESSION);
+      $("appView").classList.add("hidden");
+      $("loginView").classList.remove("hidden");
+    });
+
+    async function enterApp() {
+      $("loginView").classList.add("hidden");
+      $("appView").classList.remove("hidden");
+      $("headerSubtitle").textContent = state.session.fullName + " (محاسب)";
+      $("reconDateBadge").textContent = getTodayISO();
+
+      updateNetIndicator();
+      updateQueueBadge();
+      loadLocalDataCache();
+      renderAll();
+
+      if (navigator.onLine) {
+        await syncQueue();
+        await fetchFinanceData();
+      }
+    }
+
+    function loadLocalDataCache() {
+      const cache = readJSON(getDataCacheKey(), null);
+      if (cache) {
+        state.students = cache.students || [];
+        state.receipts = cache.receipts || [];
+        state.requests = cache.requests || [];
+        state.selectedStudentId = "";
+      } else {
+        resetMemoryState();
+      }
+    }
+
+    async function fetchFinanceData() {
+      if (!navigator.onLine) return false;
+      if (getUserQueue().length > 0) return false;
+      try {
+        const res = await apiCall("GET_ACCOUNTANT_DASHBOARD", { date: getTodayISO() });
+        state.students = res.students || [];
+        state.receipts = res.todayReceipts || [];
+        state.requests = res.requests || [];
+        saveLocalDataCache();
+        renderAll();
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    $("refreshStudentsBtn").addEventListener("click", async function () {
+      if (!navigator.onLine) {
+        showToast("أنت غير متصل بالإنترنت حالياً");
+        return;
+      }
+      guardButton($("refreshStudentsBtn"), 1500);
+      await syncQueue();
+      if (getUserQueue().length > 0) {
+        showToast("توجد عمليات معلّقة لم تُزامن بعد — أتمّ المزامنة أولاً");
+        return;
+      }
+      const ok = await fetchFinanceData();
+      if (ok) showToast("تم تحديث البيانات المالية بنجاح");
+    });
+
+    // ==========================================
+    // 8. RENDERING & PENDING CAP HELPERS
+    // ==========================================
+    function getPendingCaps(studentId) {
+      let pendingDiscount = 0, pendingRefund = 0;
+      state.requests.forEach(function (r) {
+        if (r.studentId === studentId && r.status === "PENDING") {
+          if (r.type === "DISCOUNT") pendingDiscount = roundMoney(pendingDiscount + roundMoney(r.amount));
+          if (r.type === "REFUND") pendingRefund = roundMoney(pendingRefund + roundMoney(r.amount));
+        }
+      });
+      return { pendingDiscount: pendingDiscount, pendingRefund: pendingRefund };
+    }
+
+    function renderAll() {
+      renderStudentsList();
+      renderSelectedStudentCard();
+      populateRequestStudentSelect();
+      renderRequestsList();
+      renderReconciliation();
+      renderQueue();
+    }
+
+    function renderStudentsList() {
+      const listEl = $("studentsList");
+      clearEl(listEl);
+      const q = $("studentSearchInput").value.trim().toLowerCase();
+
+      const filtered = state.students.filter(function (s) {
+        if (!q) return true;
+        return (s.studentName || "").toLowerCase().includes(q) || (s.className || "").toLowerCase().includes(q);
+      });
+
+      if (filtered.length === 0) {
+        listEl.appendChild(createEl("p", {
+          text: "لا يوجد طلاب مطابقون للبحث.",
+          attrs: { style: "text-align:center; color:#64748b; padding:14px 0; font-size:13px;" }
+        }));
+        return;
+      }
+
+      filtered.forEach(function (st) {
+        const rem = roundMoney(Math.max(0, roundMoney(st.totalFees) - roundMoney(st.paidFees)));
+        const tagClass = rem === 0 ? "tag tag-paid" : "tag tag-due";
+        const tagText = rem === 0 ? "مسدد بالكامل" : ("متبقي: " + fmtMoney(rem));
+
+        const row = createEl("div", {
+          className: "item-row" + (st.studentId === state.selectedStudentId ? " selected" : ""),
+          attrs: { style: "cursor:pointer;" },
+          on: {
+            click: function () {
+              state.selectedStudentId = st.studentId;
+              renderStudentsList();
+              renderSelectedStudentCard();
+            }
+          }
+        }, [
+          createEl("div", { className: "item-info" }, [
+            createEl("div", { className: "item-title", text: st.studentName }),
+            createEl("div", { className: "item-sub", text: st.className || "" })
+          ]),
+          createEl("span", { className: tagClass, text: tagText })
+        ]);
+        listEl.appendChild(row);
+      });
+    }
+
+    $("studentSearchInput").addEventListener("input", renderStudentsList);
+
+    function renderSelectedStudentCard() {
+      const card = $("paymentCard");
+      const st = state.students.find(function (s) { return s.studentId === state.selectedStudentId; });
+      if (!st) {
+        card.classList.add("hidden");
+        return;
+      }
+      card.classList.remove("hidden");
+      $("selectedStudentName").textContent = st.studentName;
+      $("selectedStudentClass").textContent = st.className || "";
+
+      const total = roundMoney(st.totalFees);
+      const paid = roundMoney(st.paidFees);
+      const rem = roundMoney(Math.max(0, total - paid));
+
+      const statsEl = $("studentFeeStats");
+      clearEl(statsEl);
+      [
+        { val: fmtMoney(total), lbl: "إجمالي الرسوم", cls: "" },
+        { val: fmtMoney(paid), lbl: "المدفوع", cls: "green" },
+        { val: fmtMoney(rem), lbl: "المتبقي", cls: rem > 0 ? "red" : "green" }
+      ].forEach(function (it) {
+        statsEl.appendChild(createEl("div", { className: "stat-box" }, [
+          createEl("div", { className: "stat-val " + it.cls, text: it.val }),
+          createEl("div", { className: "stat-lbl", text: it.lbl })
+        ]));
+      });
+
+      const isFullyPaid = rem <= 0;
+      $("paidNotice").classList.toggle("hidden", !isFullyPaid);
+      $("payAmountInput").disabled = isFullyPaid;
+      $("payMethodSelect").disabled = isFullyPaid;
+      $("payNoteInput").disabled = isFullyPaid;
+      $("submitPaymentBtn").disabled = isFullyPaid;
+    }
+
+    // ==========================================
+    // 9. RECORD PAYMENT & OFFICIAL RECEIPT
+    // ==========================================
+    $("paymentForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const st = state.students.find(function (s) { return s.studentId === state.selectedStudentId; });
+      if (!st) return;
+
+      const amount = roundMoney($("payAmountInput").value);
+      const method = $("payMethodSelect").value;
+      const note = $("payNoteInput").value.trim();
+      const rem = roundMoney(Math.max(0, roundMoney(st.totalFees) - roundMoney(st.paidFees)));
+
+      if (rem <= 0) {
+        showToast("هذا الطالب مسدد بالكامل");
+        return;
+      }
+      if (!amount || isNaN(amount) || amount <= 0) {
+        showToast("أدخل مبلغاً صحيحاً أكبر من صفر");
+        return;
+      }
+      if (amount > rem) {
+        showToast("المبلغ المدفوع يتجاوز الرصيد المتبقي (" + fmtMoney(rem) + ")");
+        return;
+      }
+
+      const ok = await showConfirm(
+        "تأكيد تحصيل رسوم",
+        "هل تؤكد استلام مبلغ " + fmtMoney(amount) + " من الطالب «" + st.studentName + "» وإصدار إيصال رسمي؟"
+      );
+      if (!ok) return;
+
+      guardButton($("submitPaymentBtn"), 1500);
+
+      const receiptNo = genReceiptNo();
+      const today = getTodayISO();
+      const remainingAfter = roundMoney(Math.max(0, rem - amount));
+
+      const rec = {
+        receiptNo: receiptNo,
+        studentId: st.studentId,
+        studentName: st.studentName,
+        amount: amount,
+        method: method,
+        note: note,
+        date: today,
+        remainingAfter: remainingAfter
+      };
+
+      st.paidFees = roundMoney(roundMoney(st.paidFees) + amount);
+      state.receipts.unshift(rec);
+      saveLocalDataCache();
+
+      $("payAmountInput").value = "";
+      $("payNoteInput").value = "";
+
+      enqueueOperation("RECORD_PAYMENT", rec);
+      renderAll();
+      showReceiptModal(rec);
+    });
+
+    // ==========================================
+    // 10. DISCOUNT / REFUND WORKFLOW (STRICT + PENDING CAPS)
+    // ==========================================
+    function populateRequestStudentSelect() {
+      const sel = $("reqStudentSelect");
+      clearEl(sel);
+      if (state.students.length === 0) {
+        sel.appendChild(createEl("option", { text: "لا يوجد طلاب", attrs: { value: "" } }));
+        return;
+      }
+      state.students.forEach(function (s) {
+        sel.appendChild(createEl("option", {
+          text: s.studentName + " (" + (s.className || "") + ")",
+          attrs: { value: s.studentId }
+        }));
+      });
+    }
+
+    $("requestForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const studentId = $("reqStudentSelect").value;
+      const type = $("reqTypeSelect").value;
+      const amount = roundMoney($("reqAmountInput").value);
+      const reason = $("reqReasonInput").value.trim();
+
+      if (!studentId || !amount || isNaN(amount) || amount <= 0 || !reason) {
+        showToast("أكمل جميع الحقول بمبلغ صحيح وسبب واضح");
+        return;
+      }
+
+      const st = state.students.find(function (s) { return s.studentId === studentId; });
+      if (!st) {
+        showToast("لم يتم العثور على بيانات الطالب");
+        return;
+      }
+
+      const paid = roundMoney(st.paidFees);
+      const rem = roundMoney(Math.max(0, roundMoney(st.totalFees) - paid));
+      const caps = getPendingCaps(studentId);
+
+      const availDiscount = roundMoney(Math.max(0, rem - caps.pendingDiscount));
+      const availRefund = roundMoney(Math.max(0, paid - caps.pendingRefund));
+
+      if (type === "DISCOUNT" && amount > availDiscount) {
+        showToast("خطأ: مبلغ الخصم يتجاوز المتاح بعد الطلبات المعلّقة (" + fmtMoney(availDiscount) + ")");
+        return;
+      }
+      if (type === "REFUND" && amount > availRefund) {
+        showToast("خطأ: مبلغ الاسترداد يتجاوز المدفوع المتاح بعد الطلبات المعلّقة (" + fmtMoney(availRefund) + ")");
+        return;
+      }
+
+      const typeLabel = type === "DISCOUNT" ? "خصم" : "استرداد";
+
+      const ok = await showConfirm(
+        "رفع طلب " + typeLabel,
+        "سيتم رفع طلب " + typeLabel + " بمبلغ " + fmtMoney(amount) + " للطالب «" + st.studentName + "» لاعتماد المدير (PIN). هل تريد المتابعة؟"
+      );
+      if (!ok) return;
+
+      guardButton($("submitReqBtn"), 1500);
+
+      const reqObj = {
+        requestId: "REQ-" + Date.now() + "-" + secureRandomInt(100, 999),
+        studentId: studentId,
+        studentName: st.studentName,
+        type: type,
+        amount: amount,
+        reason: reason,
+        status: "PENDING",
+        date: getTodayISO()
+      };
+
+      state.requests.unshift(reqObj);
+      saveLocalDataCache();
+
+      $("reqAmountInput").value = "";
+      $("reqReasonInput").value = "";
+
+      enqueueOperation("SUBMIT_FINANCE_REQUEST", reqObj);
+      renderRequestsList();
+      showToast("تم رفع الطلب لاعتماد المدير");
+    });
+
+    function renderRequestsList() {
+      const listEl = $("requestsList");
+      clearEl(listEl);
+
+      if (state.requests.length === 0) {
+        listEl.appendChild(createEl("p", {
+          text: "لا توجد طلبات خصم أو استرداد مسجلة.",
+          attrs: { style: "text-align:center; color:#64748b; padding:14px 0; font-size:13px;" }
+        }));
+        return;
+      }
+
+      state.requests.forEach(function (r) {
+        const typeTxt = r.type === "DISCOUNT" ? "خصم" : "استرداد";
+        const stMap = {
+          PENDING: { cls: "tag tag-pending", txt: "بانتظار المدير" },
+          APPROVED: { cls: "tag tag-paid", txt: "معتمد" },
+          REJECTED: { cls: "tag tag-due", txt: "مرفوض" }
+        };
+        const stInfo = stMap[r.status] || stMap.PENDING;
+
+        listEl.appendChild(createEl("div", { className: "item-row" }, [
+          createEl("div", { className: "item-info" }, [
+            createEl("div", { className: "item-title", text: typeTxt + " — " + r.studentName }),
+            createEl("div", { className: "item-sub", text: fmtMoney(r.amount) + " | " + r.reason })
+          ]),
+          createEl("span", { className: stInfo.cls, text: stInfo.txt })
+        ]));
+      });
+    }
+
+    // ==========================================
+    // 11. DAILY RECONCILIATION (DETAILED BREAKDOWN)
+    // ==========================================
+    function getTodayBreakdown() {
+      const today = getTodayISO();
+      const todayList = state.receipts.filter(function (r) { return r.date === today; });
+      let cashTotal = 0, transferTotal = 0, checkTotal = 0;
+
+      todayList.forEach(function (r) {
+        const amt = roundMoney(r.amount);
+        if (r.method === "CASH") cashTotal = roundMoney(cashTotal + amt);
+        else if (r.method === "TRANSFER") transferTotal = roundMoney(transferTotal + amt);
+        else checkTotal = roundMoney(checkTotal + amt);
+      });
+
+      return {
+        date: today,
+        list: todayList,
+        cashTotal: cashTotal,
+        transferTotal: transferTotal,
+        checkTotal: checkTotal,
+        totalAmount: roundMoney(cashTotal + transferTotal + checkTotal)
+      };
+    }
+
+    function renderReconciliation() {
+      const bd = getTodayBreakdown();
+
+      const statsEl = $("reconStats");
+      clearEl(statsEl);
+      [
+        { val: fmtMoney(bd.totalAmount), lbl: "إجمالي اليوم", cls: "green" },
+        { val: fmtMoney(bd.cashTotal), lbl: "نقداً (صندوق)", cls: "" },
+        { val: String(bd.list.length), lbl: "عدد الإيصالات", cls: "" }
+      ].forEach(function (it) {
+        statsEl.appendChild(createEl("div", { className: "stat-box" }, [
+          createEl("div", { className: "stat-val " + it.cls, text: it.val }),
+          createEl("div", { className: "stat-lbl", text: it.lbl })
+        ]));
+      });
+
+      const listEl = $("todayReceiptsList");
+      clearEl(listEl);
+      if (bd.list.length === 0) {
+        listEl.appendChild(createEl("p", {
+          text: "لم يتم تسجيل إيصالات اليوم بعد.",
+          attrs: { style: "text-align:center; color:#64748b; padding:14px 0; font-size:13px;" }
+        }));
+        return;
+      }
+
+      bd.list.forEach(function (r) {
+        listEl.appendChild(createEl("div", {
+          className: "item-row",
+          attrs: { style: "cursor:pointer;" },
+          on: { click: function () { showReceiptModal(r); } }
+        }, [
+          createEl("div", { className: "item-info" }, [
+            createEl("div", { className: "item-title", text: r.studentName }),
+            createEl("span", { className: "mono-badge", text: r.receiptNo })
+          ]),
+          createEl("strong", { text: fmtMoney(r.amount), attrs: { style: "color:#15803d; font-size:13px;" } })
+        ]));
+      });
+    }
+
+    $("submitReconBtn").addEventListener("click", async function () {
+      const bd = getTodayBreakdown();
+
+      const ok = await showConfirm(
+        "إرسال التسوية اليومية",
+        "إجمالي متحصلات اليوم (" + bd.date + ") هو " + fmtMoney(bd.totalAmount) +
+        " (نقداً: " + fmtMoney(bd.cashTotal) + " | تحويل: " + fmtMoney(bd.transferTotal) +
+        " | شيك: " + fmtMoney(bd.checkTotal) + ") بعدد " + bd.list.length + " إيصال. هل تريد إرسال التسوية؟"
+      );
+      if (!ok) return;
+
+      guardButton($("submitReconBtn"), 1500);
+      enqueueOperation("SUBMIT_DAILY_RECONCILIATION", {
+        date: bd.date,
+        receiptsCount: bd.list.length,
+        cashTotal: bd.cashTotal,
+        transferTotal: bd.transferTotal,
+        checkTotal: bd.checkTotal,
+        totalAmount: bd.totalAmount,
+        note: $("reconNoteInput").value.trim()
+      });
+      $("reconNoteInput").value = "";
+      showToast("تم إرسال التسوية المالية اليومية");
+    });
+
+    // ==========================================
+    // 12. QUEUE & NAVIGATION
+    // ==========================================
+    function renderQueue() {
+      const listEl = $("queueList");
+      clearEl(listEl);
+      const q = getUserQueue();
+
+      if (q.length === 0) {
+        listEl.appendChild(createEl("p", {
+          text: "لا توجد عمليات معلّقة — جميع العمليات المالية متزامنة.",
+          attrs: { style: "text-align:center; color:#15803d; padding:18px 0; font-size:13px; font-weight:600;" }
+        }));
+        return;
+      }
+
+      q.forEach(function (item) {
+        listEl.appendChild(createEl("div", { className: "item-row" }, [
+          createEl("div", { className: "item-info" }, [
+            createEl("div", { className: "item-title", text: item.action }),
+            createEl("span", { className: "mono-badge", text: item.createdAt.slice(0, 19).replace("T", " ") })
+          ]),
+          createEl("span", { className: "tag tag-pending", text: "بانتظار المزامنة" })
+        ]));
+      });
+    }
+
+    $("syncNowBtn").addEventListener("click", function () {
+      if (!navigator.onLine) {
+        showToast("أنت غير متصل بالإنترنت حالياً");
+        return;
+      }
+      syncQueue();
+    });
+
+    document.querySelectorAll(".nav-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const target = btn.getAttribute("data-tab");
+        state.activeTab = target;
+        ["tabFees", "tabRequests", "tabRecon", "tabQueue"].forEach(function (id) {
+          $(id).classList.toggle("hidden", id !== target);
+        });
+        document.querySelectorAll(".nav-btn").forEach(function (b) {
+          b.classList.toggle("active", b === btn);
+        });
+        if (target === "tabRecon") renderReconciliation();
+        if (target === "tabQueue") renderQueue();
+      });
+    });
+
+    function updateNetIndicator() {
+      const dot = $("netDot");
+      const txt = $("netText");
+      if (state.isSyncing) {
+        dot.className = "dot syncing";
+        txt.textContent = "مزامنة...";
+      } else if (navigator.onLine) {
+        dot.className = "dot";
+        txt.textContent = "متصل";
+      } else {
+        dot.className = "dot offline";
+        txt.textContent = "أوفلاين";
+      }
+    }
+
+    window.addEventListener("online", function () {
+      updateNetIndicator();
+      syncQueue();
+    });
+    window.addEventListener("offline", updateNetIndicator);
+
+    // ==========================================
+    // 13. INIT
+    // ==========================================
+    (function init() {
+      const saved = readJSON(STORAGE_KEYS.SESSION, null);
+      if (saved && saved.sessionToken) {
+        state.session = saved;
+        enterApp();
+      }
+    })();
+  </script>
+</body>
+</html>
