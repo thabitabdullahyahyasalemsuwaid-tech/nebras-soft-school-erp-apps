@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>نبراس سوفت — تطبيق لجنة الكنترول</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #2563eb;
+      --accent: #0f766e;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --success: #16a34a;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 12px;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 76px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Top Header */
+    .topbar {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .topbar-title h1 { font-size: 16px; font-weight: 700; }
+    .topbar-title span { font-size: 12px; opacity: 0.85; display: block; margin-top: 2px; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; }
+    .dot.offline { background: #f87171; }
+    .dot.syncing { background: #fbbf24; }
+
+    /* Banners */
+    .banner { padding: 10px 14px; font-size: 13px; font-weight: 600; text-align: center; }
+    .banner.warn { background: #fef3c7; color: #92400e; border-bottom: 1px solid #fde68a; }
+    .banner.danger { background: #fee2e2; color: #991b1b; border-bottom: 1px solid #fecaca; }
+    .banner.info { background: #dbeafe; color: #1e40af; border-bottom: 1px solid #bfdbfe; }
+
+    /* Container & Cards */
+    .container { max-width: 720px; margin: 0 auto; padding: 14px; }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-title { font-size: 15px; font-weight: 700; color: var(--primary); }
+
+    /* Login */
+    .login-wrap { max-width: 400px; margin: 48px auto; padding: 16px; }
+    .login-brand { text-align: center; margin-bottom: 24px; }
+
+    .login-badge {
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 24px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    /* Forms */
+    .form-group { margin-bottom: 12px; }
+    .form-label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+
+    .input, .select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+
+    .input:focus, .select:focus {
+      border-color: var(--primary-light);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .btn-block { width: 100%; }
+
+    /* Stats Row */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .stat-val { font-size: 18px; font-weight: 800; color: var(--primary); }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* Student Rows */
+    .student-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      background: #fff;
+    }
+
+    .student-row.locked { background: #f8fafc; }
+    .student-info { flex: 1; min-width: 0; }
+    .student-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .secret-badge {
+      display: inline-block;
+      background: #e0e7ff;
+      color: #1e3a8a;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-top: 4px;
+      font-family: monospace;
+    }
+
+    .grade-controls { display: flex; align-items: center; gap: 8px; }
+
+    .score-input {
+      width: 74px;
+      text-align: center;
+      font-weight: 700;
+      padding: 8px 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+
+    .score-input.invalid {
+      border-color: var(--danger);
+      background: #fef2f2;
+      color: var(--danger);
+    }
+
+    .absent-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .tag { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+    .tag-open { background: #dcfce7; color: #166534; }
+    .tag-head { background: #fef3c7; color: #92400e; }
+    .tag-final { background: #fee2e2; color: #991b1b; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px;
+      z-index: 50;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 6px 12px;
+      position: relative;
+    }
+
+    .nav-btn.active { color: var(--primary); }
+
+    .badge-count {
+      position: absolute;
+      top: 0;
+      left: 4px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 999px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 100;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+      max-width: 90%;
+      text-align: center;
+    }
+
+    /* Custom Modal (WebView Safe) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 16px;
+    }
+
+    .modal-box {
+      background: #fff;
+      border-radius: 14px;
+      padding: 20px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; color: var(--primary); }
+    .modal-msg { font-size: 14px; color: var(--text); line-height: 1.6; margin-bottom: 18px; }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+  </style>
+</head>
+<body>
+
+  <!-- Login View -->
+  <div id="loginView" class="login-wrap">
+    <div class="login-brand">
+      <div class="login-badge">ك</div>
+      <h2 style="font-size:19px; color:#1e3a8a;">تطبيق لجنة الكنترول</h2>
+      <p style="font-size:13px; color:#64748b; margin-top:4px;">نبراس سوفت — منظومة إدارة المدارس (v1.1.3)</p>
+    </div>
+
+    <div class="card">
+      <form id="loginForm">
+        <div class="form-group">
+          <label class="form-label" for="usernameInput">اسم المستخدم</label>
+          <input id="usernameInput" class="input" type="text" required autocomplete="username" placeholder="مثال: control_head" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="passwordInput">كلمة المرور</label>
+          <input id="passwordInput" class="input" type="password" required autocomplete="current-password" placeholder="••••••••" />
+        </div>
+        <button id="loginBtn" type="submit" class="btn btn-primary btn-block">تسجيل الدخول</button>
+      </form>
+      <p id="loginError" class="hidden" style="color:#dc2626; font-size:13px; margin-top:10px; text-align:center; font-weight:600;"></p>
+    </div>
+  </div>
+
+  <!-- Main App View -->
+  <div id="appView" class="hidden">
+    <header class="topbar">
+      <div class="topbar-title">
+        <h1 id="headerTitle">لجنة الكنترول</h1>
+        <span id="headerSubtitle">المستخدم</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <div id="netStatus" class="status-pill">
+          <span id="netDot" class="dot"></span>
+          <span id="netText">متصل</span>
+        </div>
+        <button id="logoutBtn" class="btn btn-sm" style="background:rgba(255,255,255,0.16); color:#fff;">خروج</button>
+      </div>
+    </header>
+
+    <div id="systemBanner" class="banner hidden"></div>
+
+    <main class="container">
+      <!-- Filter Card -->
+      <div id="filterCard" class="card">
+        <div class="grid-2">
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="classSelect">الصف / الشعبة</label>
+            <select id="classSelect" class="select"></select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="subjectSelect">المادة</label>
+            <select id="subjectSelect" class="select"></select>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="termSelect">الفصل الدراسي</label>
+            <select id="termSelect" class="select">
+              <option value="T1">الفصل الأول</option>
+              <option value="T2">الفصل الثاني</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0; display:flex; align-items:flex-end;">
+            <button id="loadSheetBtn" class="btn btn-primary btn-block">تحميل الكشف</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 1: Final Exam Grading -->
+      <section id="tabGrading">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">رصد درجات الاختبار النهائي</span>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <span id="sheetLockBadge" class="tag tag-open">مفتوح للرصد</span>
+              <button id="blindModeBtn" class="btn btn-sm btn-outline hidden">إظهار الأسماء</button>
+            </div>
+          </div>
+
+          <div class="stats-grid" id="gradingStats"></div>
+          <div id="gradingList"></div>
+
+          <div style="display:flex; gap:8px; margin-top:14px; flex-wrap:wrap;">
+            <button id="saveGradesBtn" class="btn btn-primary" style="flex:1;">حفظ الدرجات (أوفلاين/أونلاين)</button>
+            <button id="headLockBtn" class="btn btn-warning hidden" style="flex:1;">قفل رئيس الكنترول</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 2: Secret Codes (Head Only) -->
+      <section id="tabSecrets" class="hidden">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">إدارة الأرقام السرية (لرئيس الكنترول فقط)</span>
+            <button id="generateSecretsBtn" class="btn btn-sm btn-accent">توليد أرقام سرية مشفّرة</button>
+          </div>
+          <p style="font-size:12px; color:#64748b; margin-bottom:12px;">
+            تُستخدم الأرقام السرية لإخفاء أسماء الطلاب عن أعضاء الكنترول أثناء الرصد. يُمنع التكرار أو ترك أي رقم فارغاً.
+          </p>
+          <div id="secretsList"></div>
+          <button id="saveSecretsBtn" class="btn btn-primary btn-block" style="margin-top:12px;">حفظ الأرقام السرية</button>
+        </div>
+      </section>
+
+      <!-- Tab 3: Offline Sync Queue -->
+      <section id="tabQueue" class="hidden">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">طابور المزامنة المحلي</span>
+            <button id="syncNowBtn" class="btn btn-sm btn-accent">مزامنة الآن</button>
+          </div>
+          <div id="queueList"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="tabGrading">
+        <span>رصد النهائي</span>
+      </button>
+      <button id="navSecretsBtn" class="nav-btn hidden" data-tab="tabSecrets">
+        <span>الأرقام السرية</span>
+      </button>
+      <button class="nav-btn" data-tab="tabQueue">
+        <span>المزامنة</span>
+        <span id="queueBadge" class="badge-count hidden">0</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Custom Confirmation Modal -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div id="modalTitle" class="modal-title">تأكيد</div>
+      <div id="modalMsg" class="modal-msg"></div>
+      <div class="modal-actions">
+        <button id="modalCancelBtn" class="btn btn-outline btn-sm">إلغاء</button>
+        <button id="modalConfirmBtn" class="btn btn-primary btn-sm">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    "use strict";
+
+    // ==========================================
+    // 1. DEPLOYMENT CONFIGURATION
+    // ==========================================
+    const APP_CONFIG = {
+      API_URL: "https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec",
+      SCHOOL_ID: "YOUR_SCHOOL_ID",
+      APP_ROLE: "CONTROL",
+      APP_VERSION: "1.1.3",
+      REQUEST_TIMEOUT_MS: 15000,
+      MAX_FINAL_SCORE: 50
+    };
+
+    const STORAGE_KEYS = {
+      SESSION: "nebras_control_session_v1_" + APP_CONFIG.SCHOOL_ID,
+      QUEUE: "nebras_control_queue_v1_" + APP_CONFIG.SCHOOL_ID
+    };
+
+    const PERMANENT_REJECT_STATUSES = new Set([400, 403, 404, 422, 423]);
+
+    // ==========================================
+    // 2. STATE
+    // ==========================================
+    let state = {
+      session: null,
+      classes: [],
+      subjects: [],
+      currentSheet: {
+        classId: "",
+        subjectId: "",
+        term: "T1",
+        headLocked: false,
+        principalApproved: false,
+        maxScore: APP_CONFIG.MAX_FINAL_SCORE,
+        students: []
+      },
+      blindMode: true,
+      isDirty: false,
+      isSyncing: false,
+      activeTab: "tabGrading"
+    };
+
+    // ==========================================
+    // 3. CRYPTOGRAPHICALLY SECURE HELPERS (CSPRNG)
+    // ==========================================
+    function secureRandomInt(min, max) {
+      const range = max - min + 1;
+      if (window.crypto && window.crypto.getRandomValues) {
+        const arr = new Uint32Array(1);
+        window.crypto.getRandomValues(arr);
+        return min + (arr[0] % range);
+      }
+      return min + Math.floor(Math.random() * range);
+    }
+
+    function genIdempotencyKey(action) {
+      const rand = secureRandomInt(100000, 999999);
+      return action + "_" + Date.now() + "_" + rand;
+    }
+
+    function getMetaCacheKey() {
+      const user = state.session ? state.session.username : "anon";
+      return "nebras_ctrl_meta_" + APP_CONFIG.SCHOOL_ID + "_" + user;
+    }
+
+    function getSheetCacheKey(classId, subjectId, term) {
+      const user = state.session ? state.session.username : "anon";
+      return "nebras_ctrl_sheet_" + APP_CONFIG.SCHOOL_ID + "_" + user + "_" + classId + "_" + subjectId + "_" + term;
+    }
+
+    function getSheetIdKey(payload) {
+      return (payload.classId || "") + "|" + (payload.subjectId || "") + "|" + (payload.term || "");
+    }
+
+    // ==========================================
+    // 4. SAFE DOM HELPERS (ZERO innerHTML)
+    // ==========================================
+    function $(id) { return document.getElementById(id); }
+
+    function clearEl(node) {
+      while (node.firstChild) node.removeChild(node.firstChild);
+    }
+
+    function createEl(tag, opts, children) {
+      const node = document.createElement(tag);
+      if (opts) {
+        if (opts.className) node.className = opts.className;
+        if (opts.text !== undefined) node.textContent = String(opts.text);
+        if (opts.attrs) {
+          Object.keys(opts.attrs).forEach(function (k) {
+            node.setAttribute(k, opts.attrs[k]);
+          });
+        }
+        if (opts.on) {
+          Object.keys(opts.on).forEach(function (ev) {
+            node.addEventListener(ev, opts.on[ev]);
+          });
+        }
+      }
+      if (Array.isArray(children)) {
+        children.forEach(function (ch) {
+          if (ch) node.appendChild(ch);
+        });
+      }
+      return node;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { t.classList.add("hidden"); }, 3400);
+    }
+
+    function showBanner(msg, type) {
+      const b = $("systemBanner");
+      if (!msg) {
+        b.classList.add("hidden");
+        b.textContent = "";
+        return;
+      }
+      b.className = "banner " + (type || "info");
+      b.textContent = msg;
+      b.classList.remove("hidden");
+    }
+
+    function showConfirm(title, message) {
+      return new Promise(function (resolve) {
+        $("modalTitle").textContent = title;
+        $("modalMsg").textContent = message;
+        $("modalBackdrop").classList.remove("hidden");
+
+        function cleanup(result) {
+          $("modalBackdrop").classList.add("hidden");
+          $("modalConfirmBtn").removeEventListener("click", onOk);
+          $("modalCancelBtn").removeEventListener("click", onCancel);
+          resolve(result);
+        }
+        function onOk() { cleanup(true); }
+        function onCancel() { cleanup(false); }
+
+        $("modalConfirmBtn").addEventListener("click", onOk);
+        $("modalCancelBtn").addEventListener("click", onCancel);
+      });
+    }
+
+    function guardButton(btn, ms) {
+      btn.disabled = true;
+      setTimeout(function () {
+        renderSheetStatus();
+      }, ms || 1000);
+    }
+
+    // ==========================================
+    // 5. STORAGE & QUEUE (SNAPSHOT MERGE + OWNER ISOLATION)
+    // ==========================================
+    function readJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    function writeJSON(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
+    }
+
+    function getUserQueue() {
+      if (!state.session) return [];
+      const all = readJSON(STORAGE_KEYS.QUEUE, []);
+      return all.filter(function (item) { return item.ownerUser === state.session.username; });
+    }
+
+    function enqueueOperation(action, payload, autoSync) {
+      if (!state.session) return;
+      const all = readJSON(STORAGE_KEYS.QUEUE, []);
+      all.push({
+        idempotencyKey: genIdempotencyKey(action),
+        ownerUser: state.session.username,
+        action: action,
+        payload: payload,
+        createdAt: new Date().toISOString()
+      });
+      writeJSON(STORAGE_KEYS.QUEUE, all);
+      updateQueueBadge();
+      renderQueue();
+      if (autoSync !== false && navigator.onLine) syncQueue();
+    }
+
+    function updateQueueBadge() {
+      const count = getUserQueue().length;
+      const badge = $("queueBadge");
+      if (count > 0) {
+        badge.textContent = String(count);
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
+
+    // ==========================================
+    // 6. HARDENED API CLIENT + STRICT FIFO & DEPENDENT LOCK ROLLBACK
+    // ==========================================
+    async function apiCall(action, payload, idempotencyKey) {
+      const controller = new AbortController();
+      const timer = setTimeout(function () { controller.abort(); }, APP_CONFIG.REQUEST_TIMEOUT_MS);
+
+      const body = {
+        schoolId: APP_CONFIG.SCHOOL_ID,
+        appRole: APP_CONFIG.APP_ROLE,
+        appVersion: APP_CONFIG.APP_VERSION,
+        action: action,
+        sessionToken: state.session ? state.session.sessionToken : "",
+        idempotencyKey: idempotencyKey || genIdempotencyKey(action),
+        payload: payload || {}
+      };
+
+      try {
+        const res = await fetch(APP_CONFIG.API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(body),
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (_) {
+          throw { status: 502, message: "استجابة غير صالحة من الخادم (تحقق من الاتصال)" };
+        }
+
+        if (data.status === 401) {
+          handleSessionExpired();
+          throw { status: 401, message: "انتهت الجلسة، يرجى تسجيل الدخول مجدداً" };
+        }
+        if (data.status === 402) {
+          showBanner("تنبيه: انتهت صلاحية ترخيص المدرسة. يرجى التواصل مع الإدارة.", "danger");
+          throw { status: 402, message: data.message || "الترخيص منتهي" };
+        }
+        if (data.status === 423) {
+          showBanner("النظام مقفل حالياً من قبل الإدارة (423).", "warn");
+          throw { status: 423, message: data.message || "الكشف مقفل إدارياً" };
+        }
+        if (!data.ok) {
+          throw { status: data.status || 400, message: data.message || "تعذر تنفيذ العملية" };
+        }
+        return data;
+      } catch (err) {
+        clearTimeout(timer);
+        if (err && err.name === "AbortError") {
+          throw { status: 408, message: "انتهت مهلة الاتصال بالخادم (15 ثانية)" };
+        }
+        throw err;
+      }
+    }
+
+    function rollbackHeadLockIfCurrent(payload) {
+      if (payload.classId === state.currentSheet.classId &&
+          payload.subjectId === state.currentSheet.subjectId &&
+          payload.term === state.currentSheet.term) {
+        state.currentSheet.headLocked = false;
+        writeJSON(getSheetCacheKey(payload.classId, payload.subjectId, payload.term), state.currentSheet);
+        renderAllSheetViews();
+      }
+    }
+
+    async function syncQueue() {
+      if (state.isSyncing || !navigator.onLine || !state.session) return;
+      const snapshot = getUserQueue();
+      if (snapshot.length === 0) return;
+
+      state.isSyncing = true;
+      updateNetIndicator();
+
+      const completedKeys = new Set();
+      const rejectedGradeSheets = new Set();
+      let failedCount = 0;
+      let rejectedCount = 0;
+
+      for (let i = 0; i < snapshot.length; i++) {
+        const item = snapshot[i];
+        const sheetIdKey = getSheetIdKey(item.payload || {});
+
+        // Dependent Lock Guard: never lock a sheet whose grade save was permanently rejected
+        if (item.action === "LOCK_CONTROL_SHEET_HEAD" && rejectedGradeSheets.has(sheetIdKey)) {
+          completedKeys.add(item.idempotencyKey);
+          rejectedCount++;
+          rollbackHeadLockIfCurrent(item.payload);
+          continue;
+        }
+
+        try {
+          await apiCall(item.action, item.payload, item.idempotencyKey);
+          completedKeys.add(item.idempotencyKey);
+        } catch (err) {
+          const st = err ? err.status : 0;
+          if (PERMANENT_REJECT_STATUSES.has(st)) {
+            completedKeys.add(item.idempotencyKey);
+            rejectedCount++;
+            if (item.action === "SAVE_CONTROL_GRADES") {
+              rejectedGradeSheets.add(sheetIdKey);
+            } else if (item.action === "LOCK_CONTROL_SHEET_HEAD") {
+              rollbackHeadLockIfCurrent(item.payload);
+            }
+          } else {
+            // Strict FIFO: stop on transient network/auth/license failure
+            failedCount++;
+            break;
+          }
+        }
+      }
+
+      // Snapshot Merge
+      const latestAll = readJSON(STORAGE_KEYS.QUEUE, []);
+      const remaining = latestAll.filter(function (op) {
+        return !completedKeys.has(op.idempotencyKey);
+      });
+      writeJSON(STORAGE_KEYS.QUEUE, remaining);
+
+      state.isSyncing = false;
+      updateNetIndicator();
+      updateQueueBadge();
+      renderQueue();
+
+      if (rejectedCount > 0) {
+        showToast("رُفضت " + rejectedCount + " عملية من السيرفر (صلاحيات/قفل/بيانات) وتم التراجع عنها");
+      } else if (completedKeys.size > 0 && failedCount === 0) {
+        showToast("تمت مزامنة " + completedKeys.size + " عملية بنجاح");
+      } else if (failedCount > 0) {
+        showToast("تعذرت المزامنة مؤقتاً، ستُعاد المحاولة بالترتيب عند استقرار الاتصال");
+      }
+    }
+
+    // ==========================================
+    // 7. AUTHENTICATION & STRICT RBAC ENFORCEMENT
+    // ==========================================
+    function handleSessionExpired() {
+      state.session = null;
+      localStorage.removeItem(STORAGE_KEYS.SESSION);
+      $("appView").classList.add("hidden");
+      $("loginView").classList.remove("hidden");
+      showToast("انتهت الجلسة، يرجى تسجيل الدخول");
+    }
+
+    $("loginForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const btn = $("loginBtn");
+      const errEl = $("loginError");
+      errEl.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "جاري التحقق...";
+
+      const username = $("usernameInput").value.trim();
+      const password = $("passwordInput").value;
+
+      try {
+        const res = await apiCall("LOGIN", { username: username, password: password });
+        state.session = {
+          username: res.user.username,
+          fullName: res.user.fullName || username,
+          isHead: Boolean(res.user.isControlHead),
+          sessionToken: res.sessionToken
+        };
+        writeJSON(STORAGE_KEYS.SESSION, state.session);
+        enterApp();
+      } catch (err) {
+        errEl.textContent = (err && err.message) ? err.message : "فشل تسجيل الدخول";
+        errEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "تسجيل الدخول";
+      }
+    });
+
+    $("logoutBtn").addEventListener("click", async function () {
+      const msg = state.isDirty
+        ? "تنبيه: توجد تعديلات غير محفوظة (درجات أو أرقام سرية)! إذا سجلت الخروج الآن ستفقد تعديلاتك الأخيرة. هل تريد المتابعة؟"
+        : "هل تريد تسجيل الخروج من تطبيق الكنترول؟";
+      const ok = await showConfirm("تسجيل الخروج", msg);
+      if (!ok) return;
+      state.session = null;
+      state.currentSheet.students = [];
+      state.isDirty = false;
+      localStorage.removeItem(STORAGE_KEYS.SESSION);
+      $("appView").classList.add("hidden");
+      $("loginView").classList.remove("hidden");
+    });
+
+    function applyRoleUI() {
+      const isHead = Boolean(state.session && state.session.isHead);
+      state.blindMode = true;
+      $("blindModeBtn").textContent = "إظهار الأسماء";
+      $("blindModeBtn").classList.toggle("hidden", !isHead);
+      $("navSecretsBtn").classList.toggle("hidden", !isHead);
+      if (!isHead && state.activeTab === "tabSecrets") {
+        switchTab("tabGrading");
+      }
+    }
+
+    async function enterApp() {
+      $("loginView").classList.add("hidden");
+      $("appView").classList.remove("hidden");
+      $("headerSubtitle").textContent = state.session.fullName + (state.session.isHead ? " (رئيس الكنترول)" : " (عضو كنترول)");
+
+      applyRoleUI();
+      updateNetIndicator();
+      updateQueueBadge();
+      loadCachedMetadata();
+      await fetchMetadata();
+      renderQueue();
+      if (navigator.onLine) syncQueue();
+    }
+
+    function loadCachedMetadata() {
+      const cache = readJSON(getMetaCacheKey(), null);
+      if (cache && cache.classes) {
+        state.classes = cache.classes;
+        state.subjects = cache.subjects || [];
+        populateSelectors();
+      }
+    }
+
+    async function fetchMetadata() {
+      if (!navigator.onLine) return;
+      try {
+        const res = await apiCall("GET_CONTROL_METADATA", {});
+        state.classes = res.classes || [];
+        state.subjects = res.subjects || [];
+        writeJSON(getMetaCacheKey(), { classes: state.classes, subjects: state.subjects });
+        populateSelectors();
+      } catch (_) {}
+    }
+
+    function populateSelectors() {
+      const cSel = $("classSelect");
+      const sSel = $("subjectSelect");
+      clearEl(cSel);
+      clearEl(sSel);
+
+      if (state.classes.length === 0) {
+        cSel.appendChild(createEl("option", { text: "لا توجد صفوف", attrs: { value: "" } }));
+      } else {
+        state.classes.forEach(function (c) {
+          cSel.appendChild(createEl("option", { text: c.name, attrs: { value: c.id } }));
+        });
+      }
+
+      if (state.subjects.length === 0) {
+        sSel.appendChild(createEl("option", { text: "لا توجد مواد", attrs: { value: "" } }));
+      } else {
+        state.subjects.forEach(function (s) {
+          sSel.appendChild(createEl("option", { text: s.name, attrs: { value: s.id } }));
+        });
+      }
+    }
+
+    // ==========================================
+    // 8. CONTROL SHEET LOADING & RENDERING
+    // ==========================================
+    $("loadSheetBtn").addEventListener("click", async function () {
+      const classId = $("classSelect").value;
+      const subjectId = $("subjectSelect").value;
+      const term = $("termSelect").value;
+      if (!classId || !subjectId) {
+        showToast("اختر الصف والمادة أولاً");
+        return;
+      }
+
+      if (state.isDirty) {
+        const ok = await showConfirm("تعديلات غير محفوظة", "لديك تعديلات (درجات أو أرقام سرية) لم يتم حفظها بعد. هل تريد تجاهلها وتحميل كشف جديد؟");
+        if (!ok) return;
+      }
+
+      const btn = $("loadSheetBtn");
+      btn.disabled = true;
+      btn.textContent = "جاري التحميل...";
+
+      const cacheKey = getSheetCacheKey(classId, subjectId, term);
+      try {
+        const res = await apiCall("GET_CONTROL_SHEET", { classId: classId, subjectId: subjectId, term: term });
+        state.currentSheet = {
+          classId: classId,
+          subjectId: subjectId,
+          term: term,
+          headLocked: Boolean(res.headLocked),
+          principalApproved: Boolean(res.principalApproved),
+          maxScore: Number(res.maxScore) || APP_CONFIG.MAX_FINAL_SCORE,
+          students: res.students || []
+        };
+        state.isDirty = false;
+        writeJSON(cacheKey, state.currentSheet);
+        renderAllSheetViews();
+        showToast("تم تحميل الكشف بنجاح");
+      } catch (err) {
+        const cached = readJSON(cacheKey, null);
+        if (cached) {
+          state.currentSheet = cached;
+          state.isDirty = false;
+          renderAllSheetViews();
+          showToast("تم تحميل النسخة المحفوظة محلياً (أوفلاين)");
+        } else {
+          showToast((err && err.message) ? err.message : "تعذر تحميل الكشف");
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "تحميل الكشف";
+      }
+    });
+
+    function isSheetEditable() {
+      if (state.currentSheet.principalApproved) return false;
+      if (state.currentSheet.headLocked && !(state.session && state.session.isHead)) return false;
+      return true;
+    }
+
+    function renderAllSheetViews() {
+      renderSheetStatus();
+      renderGradingStats();
+      renderGradingList();
+      if (state.session && state.session.isHead) renderSecretsList();
+    }
+
+    function renderSheetStatus() {
+      const badge = $("sheetLockBadge");
+      const headLockBtn = $("headLockBtn");
+      const saveBtn = $("saveGradesBtn");
+      const genSecretsBtn = $("generateSecretsBtn");
+      const saveSecretsBtn = $("saveSecretsBtn");
+      const isHead = Boolean(state.session && state.session.isHead);
+      const editable = isSheetEditable();
+
+      if (state.currentSheet.principalApproved) {
+        badge.className = "tag tag-final";
+        badge.textContent = "معتمد نهائياً من المدير";
+        headLockBtn.classList.add("hidden");
+        saveBtn.disabled = true;
+      } else if (state.currentSheet.headLocked) {
+        badge.className = "tag tag-head";
+        badge.textContent = "مقفل من رئيس الكنترول";
+        headLockBtn.classList.add("hidden");
+        saveBtn.disabled = !isHead;
+      } else {
+        badge.className = "tag tag-open";
+        badge.textContent = "مفتوح للرصد";
+        saveBtn.disabled = false;
+        if (isHead && state.currentSheet.students.length > 0) {
+          headLockBtn.classList.remove("hidden");
+        } else {
+          headLockBtn.classList.add("hidden");
+        }
+      }
+
+      if (genSecretsBtn) genSecretsBtn.disabled = !editable;
+      if (saveSecretsBtn) saveSecretsBtn.disabled = !editable;
+    }
+
+    function renderGradingStats() {
+      const wrap = $("gradingStats");
+      clearEl(wrap);
+      const list = state.currentSheet.students;
+      let graded = 0, absent = 0, missing = 0;
+
+      list.forEach(function (st) {
+        if (st.examAbsent) absent++;
+        else if (st.finalScore !== "" && st.finalScore !== null && st.finalScore !== undefined) graded++;
+        else missing++;
+      });
+
+      [
+        { val: list.length, lbl: "الطلاب" },
+        { val: graded, lbl: "مرصود" },
+        { val: absent, lbl: "غائب" },
+        { val: missing, lbl: "متبقي" }
+      ].forEach(function (it) {
+        wrap.appendChild(createEl("div", { className: "stat-box" }, [
+          createEl("div", { className: "stat-val", text: it.val }),
+          createEl("div", { className: "stat-lbl", text: it.lbl })
+        ]));
+      });
+    }
+
+    function renderGradingList() {
+      const listEl = $("gradingList");
+      clearEl(listEl);
+      const students = state.currentSheet.students;
+      const editable = isSheetEditable();
+      const showRealNames = Boolean(state.session && state.session.isHead && !state.blindMode);
+
+      if (students.length === 0) {
+        listEl.appendChild(createEl("p", {
+          text: "اختر الصف والمادة ثم اضغط «تحميل الكشف».",
+          attrs: { style: "text-align:center; color:#64748b; padding:18px 0; font-size:13px;" }
+        }));
+        return;
+      }
+
+      students.forEach(function (st, idx) {
+        const displayTitle = showRealNames ? st.studentName : ("طالب #" + (idx + 1));
+
+        const scoreInput = createEl("input", {
+          className: "score-input",
+          attrs: {
+            type: "number",
+            min: "0",
+            max: String(state.currentSheet.maxScore),
+            step: "0.5",
+            placeholder: "/" + state.currentSheet.maxScore,
+            value: st.examAbsent ? "" : (st.finalScore === null || st.finalScore === undefined ? "" : String(st.finalScore))
+          },
+          on: {
+            input: function (e) {
+              state.isDirty = true;
+              const raw = e.target.value.trim();
+              const num = Number(raw);
+              if (raw !== "" && (isNaN(num) || num < 0 || num > state.currentSheet.maxScore)) {
+                e.target.classList.add("invalid");
+              } else {
+                e.target.classList.remove("invalid");
+                st.finalScore = raw === "" ? "" : num;
+                renderGradingStats();
+              }
+            }
+          }
+        });
+
+        if (!editable || st.examAbsent) scoreInput.disabled = true;
+
+        const absentCheck = createEl("input", {
+          attrs: { type: "checkbox" },
+          on: {
+            change: function (e) {
+              state.isDirty = true;
+              st.examAbsent = e.target.checked;
+              if (st.examAbsent) {
+                st.finalScore = "";
+                scoreInput.value = "";
+                scoreInput.classList.remove("invalid");
+                scoreInput.disabled = true;
+              } else {
+                scoreInput.disabled = !editable;
+              }
+              renderGradingStats();
+            }
+          }
+        });
+        absentCheck.checked = Boolean(st.examAbsent);
+        if (!editable) absentCheck.disabled = true;
+
+        listEl.appendChild(createEl("div", { className: "student-row" + (editable ? "" : " locked") }, [
+          createEl("div", { className: "student-info" }, [
+            createEl("div", { className: "student-name", text: displayTitle }),
+            createEl("span", { className: "secret-badge", text: "سري: " + (st.secretCode || "غير مرمز") })
+          ]),
+          createEl("div", { className: "grade-controls" }, [
+            createEl("label", { className: "absent-toggle" }, [
+              absentCheck,
+              createEl("span", { text: "غائب" })
+            ]),
+            scoreInput
+          ])
+        ]));
+      });
+    }
+
+    $("blindModeBtn").addEventListener("click", function () {
+      if (!(state.session && state.session.isHead)) return;
+      state.blindMode = !state.blindMode;
+      $("blindModeBtn").textContent = state.blindMode ? "إظهار الأسماء" : "إخفاء الأسماء (سري)";
+      renderGradingList();
+    });
+
+    // ==========================================
+    // 9. SAVE GRADES & HEAD LOCK (WITH DIRTY AUTO-SAVE)
+    // ==========================================
+    function buildGradesPayload() {
+      return {
+        classId: state.currentSheet.classId,
+        subjectId: state.currentSheet.subjectId,
+        term: state.currentSheet.term,
+        grades: state.currentSheet.students.map(function (s) {
+          return {
+            studentId: s.studentId,
+            secretCode: s.secretCode || "",
+            finalScore: s.examAbsent ? null : (s.finalScore === "" || s.finalScore === null || s.finalScore === undefined ? null : Number(s.finalScore)),
+            examAbsent: Boolean(s.examAbsent)
+          };
+        })
+      };
+    }
+
+    function hasInvalidInputs() {
+      return document.querySelectorAll("#gradingList .score-input.invalid").length > 0;
+    }
+
+    $("saveGradesBtn").addEventListener("click", function () {
+      if (state.currentSheet.students.length === 0 || !isSheetEditable()) return;
+      if (hasInvalidInputs()) {
+        showToast("خطأ: توجد درجة غير صالحة (محددة بالأحمر) تتجاوز النطاق 0 إلى " + state.currentSheet.maxScore);
+        return;
+      }
+
+      guardButton($("saveGradesBtn"), 1200);
+      const payload = buildGradesPayload();
+      state.isDirty = false;
+      writeJSON(getSheetCacheKey(payload.classId, payload.subjectId, payload.term), state.currentSheet);
+      enqueueOperation("SAVE_CONTROL_GRADES", payload);
+      showToast(navigator.onLine ? "تم الحفظ وجاري المزامنة..." : "تم الحفظ في طابور الأوفلاين بنجاح");
+    });
+
+    $("headLockBtn").addEventListener("click", async function () {
+      if (!(state.session && state.session.isHead)) return;
+      if (hasInvalidInputs()) {
+        showToast("لا يمكن قفل الكشف لوجود درجات غير صالحة محددة بالأحمر");
+        return;
+      }
+
+      const missing = state.currentSheet.students.filter(function (s) {
+        return !s.examAbsent && (s.finalScore === "" || s.finalScore === null || s.finalScore === undefined);
+      }).length;
+
+      const warnText = missing > 0
+        ? "تنبيه: يوجد " + missing + " طالب بدون درجة مرصودة. هل أنت متأكد من قفل الكشف ورفعه لاعتماد المدير؟"
+        : "هل أنت متأكد من تفعيل قفل رئيس الكنترول ورفع الكشف للمدير للاعتماد النهائي؟";
+
+      const ok = await showConfirm("قفل رئيس الكنترول (headLocked)", warnText);
+      if (!ok) return;
+
+      guardButton($("headLockBtn"), 1500);
+
+      if (state.isDirty) {
+        enqueueOperation("SAVE_CONTROL_GRADES", buildGradesPayload(), false);
+        state.isDirty = false;
+      }
+
+      state.currentSheet.headLocked = true;
+      writeJSON(getSheetCacheKey(state.currentSheet.classId, state.currentSheet.subjectId, state.currentSheet.term), state.currentSheet);
+      renderAllSheetViews();
+
+      enqueueOperation("LOCK_CONTROL_SHEET_HEAD", {
+        classId: state.currentSheet.classId,
+        subjectId: state.currentSheet.subjectId,
+        term: state.currentSheet.term
+      });
+      showToast("تم تفعيل قفل رئيس الكنترول ورفع الكشف");
+    });
+
+    // ==========================================
+    // 10. SECRET CODES (HEAD ONLY + UNIQUENESS GUARD)
+    // ==========================================
+    function renderSecretsList() {
+      const listEl = $("secretsList");
+      clearEl(listEl);
+      const students = state.currentSheet.students;
+      const editable = isSheetEditable();
+
+      if (students.length === 0) {
+        listEl.appendChild(createEl("p", {
+          text: "قم بتحميل الكشف أولاً لإدارة الأرقام السرية.",
+          attrs: { style: "text-align:center; color:#64748b; padding:16px 0; font-size:13px;" }
+        }));
+        return;
+      }
+
+      students.forEach(function (st) {
+        const codeInput = createEl("input", {
+          className: "score-input",
+          attrs: {
+            type: "text",
+            style: "width:110px; font-family:monospace;",
+            placeholder: "الرقم السري",
+            value: st.secretCode || ""
+          },
+          on: {
+            input: function (e) {
+              state.isDirty = true;
+              st.secretCode = e.target.value.trim();
+            }
+          }
+        });
+        if (!editable) codeInput.disabled = true;
+
+        listEl.appendChild(createEl("div", { className: "student-row" }, [
+          createEl("div", { className: "student-info" }, [
+            createEl("div", { className: "student-name", text: st.studentName })
+          ]),
+          codeInput
+        ]));
+      });
+    }
+
+    $("generateSecretsBtn").addEventListener("click", async function () {
+      if (!(state.session && state.session.isHead) || !isSheetEditable() || state.currentSheet.students.length === 0) return;
+      const ok = await showConfirm("توليد أرقام سرية مشفّرة", "سيتم توليد أرقام سرية عشوائية غير مكررة باستخدام مولد مشفّر (CSPRNG). هل تريد المتابعة؟");
+      if (!ok) return;
+
+      const used = new Set();
+      state.currentSheet.students.forEach(function (st) {
+        let code;
+        do {
+          code = String(secureRandomInt(10000, 99999));
+        } while (used.has(code));
+        used.add(code);
+        st.secretCode = code;
+      });
+      state.isDirty = true;
+      renderAllSheetViews();
+      showToast("تم توليد الأرقام السرية، اضغط «حفظ الأرقام السرية» لتأكيدها");
+    });
+
+    $("saveSecretsBtn").addEventListener("click", function () {
+      if (!(state.session && state.session.isHead) || state.currentSheet.students.length === 0 || !isSheetEditable()) return;
+
+      const seen = new Set();
+      for (let i = 0; i < state.currentSheet.students.length; i++) {
+        const st = state.currentSheet.students[i];
+        const code = (st.secretCode || "").trim();
+        if (!code) {
+          showToast("خطأ: الرقم السري فارغ للطالب «" + st.studentName + "»");
+          return;
+        }
+        if (seen.has(code)) {
+          showToast("خطأ: الرقم السري (" + code + ") مكرر! يجب أن يكون فريداً لكل طالب");
+          return;
+        }
+        seen.add(code);
+      }
+
+      guardButton($("saveSecretsBtn"), 1200);
+      state.isDirty = false;
+      const payload = {
+        classId: state.currentSheet.classId,
+        subjectId: state.currentSheet.subjectId,
+        term: state.currentSheet.term,
+        codes: state.currentSheet.students.map(function (s) {
+          return { studentId: s.studentId, secretCode: s.secretCode.trim() };
+        })
+      };
+      writeJSON(getSheetCacheKey(payload.classId, payload.subjectId, payload.term), state.currentSheet);
+      enqueueOperation("SAVE_SECRET_CODES", payload);
+      showToast("تم حفظ الأرقام السرية في طابور المزامنة");
+    });
+
+    // ==========================================
+    // 11. QUEUE VIEW & NAVIGATION
+    // ==========================================
+    function renderQueue() {
+      const listEl = $("queueList");
+      clearEl(listEl);
+      const q = getUserQueue();
+
+      if (q.length === 0) {
+        listEl.appendChild(createEl("p", {
+          text: "لا توجد عمليات معلّقة — جميع البيانات متزامنة.",
+          attrs: { style: "text-align:center; color:#16a34a; padding:18px 0; font-size:13px; font-weight:600;" }
+        }));
+        return;
+      }
+
+      q.forEach(function (item) {
+        listEl.appendChild(createEl("div", { className: "student-row" }, [
+          createEl("div", { className: "student-info" }, [
+            createEl("div", { className: "student-name", text: item.action }),
+            createEl("span", { className: "secret-badge", text: item.createdAt.slice(0, 19).replace("T", " ") })
+          ]),
+          createEl("span", { className: "tag tag-head", text: "بانتظار المزامنة" })
+        ]));
+      });
+    }
+
+    $("syncNowBtn").addEventListener("click", function () {
+      if (!navigator.onLine) {
+        showToast("أنت غير متصل بالإنترنت حالياً");
+        return;
+      }
+      syncQueue();
+    });
+
+    function switchTab(target) {
+      if (target === "tabSecrets" && !(state.session && state.session.isHead)) return;
+      state.activeTab = target;
+      ["tabGrading", "tabSecrets", "tabQueue"].forEach(function (id) {
+        $(id).classList.toggle("hidden", id !== target);
+      });
+      $("filterCard").classList.toggle("hidden", target === "tabQueue");
+      document.querySelectorAll(".nav-btn").forEach(function (b) {
+        b.classList.toggle("active", b.getAttribute("data-tab") === target);
+      });
+      if (target === "tabQueue") renderQueue();
+    }
+
+    document.querySelectorAll(".nav-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        switchTab(btn.getAttribute("data-tab"));
+      });
+    });
+
+    function updateNetIndicator() {
+      const dot = $("netDot");
+      const txt = $("netText");
+      if (state.isSyncing) {
+        dot.className = "dot syncing";
+        txt.textContent = "مزامنة...";
+      } else if (navigator.onLine) {
+        dot.className = "dot";
+        txt.textContent = "متصل";
+      } else {
+        dot.className = "dot offline";
+        txt.textContent = "أوفلاين";
+      }
+    }
+
+    window.addEventListener("online", function () {
+      updateNetIndicator();
+      syncQueue();
+    });
+    window.addEventListener("offline", updateNetIndicator);
+
+    // ==========================================
+    // 12. INIT
+    // ==========================================
+    (function init() {
+      const saved = readJSON(STORAGE_KEYS.SESSION, null);
+      if (saved && saved.sessionToken) {
+        state.session = saved;
+        enterApp();
+      }
+    })();
+  </script>
+</body>
+</html>
