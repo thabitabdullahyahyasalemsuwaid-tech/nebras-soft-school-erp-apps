@@ -1,40 +1,52 @@
-# Nebras Soft — Role-Isolated School ERP Android Clients
+# Nebras Soft — Multi-Tenant Offline-First School ERP (5-App Ecosystem)
 
-[العربية (Arabic Version)](./README.ar.md)
+A lightweight, **Zero-Trust**, **Offline-First** School Management Ecosystem engineered to operate reliably in low-connectivity environments with intermittent electricity and internet access. Built as single-file HTML5/CSS3/Vanilla JS clients packaged into native Android APKs, backed by a zero-cost serverless architecture (**Google Apps Script**, **Firebase Realtime Database**, and a **Termux WhatsApp Automation Bridge**).
 
-Offline-first, single-file HTML/CSS/JS Android client applications engineered for the **Nebras Soft Multi-Tenant School ERP** ecosystem. Designed for private schools operating in environments with intermittent electricity and internet connectivity.
+> **Backend & Automation Repository:** *(Link your Backend GitHub repository here)*
 
-> **Backend Repository:** [nebras-soft-school-erp-backend](https://github.com/thabitabdullahyahyasalemsuwaid-tech/nebras-soft-school-erp-backend)
+---
 
-## Architecture Highlights
+## Real-World Multi-Tenant Deployments
 
-* **Role-Isolated Applications:** Instead of a monolithic app with hidden tabs, each operational role receives a dedicated, lightweight Android APK to minimize attack surface and simplify daily workflows.
-* **Zero-Trust Client Model:** Clients act strictly as untrusted presentation layers. All authentication, RBAC verification, tenant isolation, PIN checks, and data validation are enforced server-side.
-* **Offline-First Sync Queue:** Field operations (attendance, grades, fee receipts) are queued locally in browser storage (`localStorage` / `IndexedDB`) and synchronized safely in batches with server-side idempotency keys once connectivity returns.
-* **Zero-Build Portability:** Built with vanilla HTML5, CSS3, JavaScript (ES6+), and inline SVG—eliminating heavy build pipelines and enabling direct Android WebView/APK packaging.
+Architected with strict tenant isolation (`SCHOOL_ID` and dedicated API endpoints), this single codebase is actively deployed in production across two private schools in Al-Hudaydah Governorate, Yemen:
 
-## Applications Directory
+1. **Al-Salaam Private School (Zabid):** Full electronic school administration deployment, student records protection, and automated parent notifications.
+2. **Ismail Haniyeh Private School (Al-Tuhayta):** End-to-end digital school management deployment, attendance/grading digitization, and automated WhatsApp alerts.
 
-| Directory | Target Role | Core Responsibilities |
-| :--- | :--- | :--- |
-| `principal-app/` | School Owner, Principal & Vice Principal | School setup, staff/class management, announcements, dual-lock exam approvals, financial oversight, and system locks. |
-| `teacher-app/` | Teachers | Daily attendance recording, monthly grade entry for assigned classes/subjects, homework, and student notes. |
-| `accountant-app/` | School Accountant | Tuition fee collection, installment tracking, PIN-protected refunds/discounts, payroll, and daily financial reports. |
-| `control-app/` | Exam Control Committee | Blind grading sheets, secret seating numbers, exam result compilation, and dual-lock (`headLocked`) verification. |
-| `parent-app/` | Parents / Guardians | Read-only portal for linked children (`linkedStudentIds`): attendance logs, grades, exam results, fee balances, and school notices. |
+---
 
-## Security & Data Handling
+## Ecosystem Architecture (5 Role-Isolated Android Clients)
 
-* **No Hardcoded Secrets:** API endpoints and school identifiers are configured per deployment; session tokens are managed securely with server-side expiration and revocation.
-* **Strict Ownership Boundaries:** Even if a client request is intercepted or modified, the backend rejects unauthorized cross-tenant, cross-class, or cross-student access attempts.
-* **Automated Notifications:** Critical events (attendance alerts, fee receipts, published grades) trigger automated WhatsApp/SMS notifications via the backend's Termux bridge.
+To enforce strict Role-Based Access Control (RBAC) and eliminate privilege escalation risks, each operational role is isolated into its own dedicated Android client:
 
-## Deployment & Packaging
+| # | Application | Directory | Core Responsibilities | Status |
+| :---: | :--- | :--- | :--- | :---: |
+| 1 | **Principal & Vice Principal App** | `principal-app/` | Executive dashboard, full staff/student/parent CRUD & soft-delete archiving, class & subject assignment, dual-lock control sheet approval, PIN-protected financial approvals, announcements, and system locks (`423`). | ✅ **v1.7.0 (Production)** |
+| 2 | **Teacher App** | `teacher-app/` | Fast offline daily attendance, monthly grade entry, and homework/behavior notes scoped strictly to assigned classes. | 🚧 In Progress |
+| 3 | **Control Committee App** | `control-app/` | Exam grading, blind-number processing, and `headLocked` verification prior to principal release. | ⏳ Planned |
+| 4 | **Accountant App** | `accountant-app/` | Tuition fees, payment receipts, discount/refund requests, and daily financial reconciliation. | ⏳ Planned |
+| 5 | **Parent Portal App** | `parent-app/` | Read-only access to children's attendance, published exam results, fee statements, and school notices. | ⏳ Planned |
 
-Each application resides in its own directory as a self-contained web bundle ready to be packaged into an Android APK (via WebView wrapper) or hosted as a lightweight Progressive Web App (PWA).
+---
 
-## Author
+## Engineering & Security Architecture
 
-**Thabit Abdullah Yahya Salem Suwaid**  
-*Creator & Sole Developer (Nebras Soft)*  
-GitHub: [@thabitabdullahyahyasalemsuwaid-tech](https://github.com/thabitabdullahyahyasalemsuwaid-tech)
+- **Offline-First Sync Engine:** Local operation queue (`localStorage`) featuring `idempotencyKey` deduplication, `isSyncing` concurrency locks, and **Snapshot Merge** to prevent lost updates when new actions are queued during active synchronization.
+- **Zero-Trust & Cross-User Isolation:** Every queued payload is bound to `ownerUser` and dynamically refreshed with the active `sessionToken`, preventing cross-account queue hijacking on shared devices.
+- **Network & Server Resilience:** Hardened `fetch` requests with `AbortController` timeouts (15s), safe JSON parsing against captive portals/HTML error pages (`502`), and structured handling of `401` (Session Expired), `402` (License Expired), and `423` (System Vacation/Grade Lock).
+- **XSS-Free & WebView-Safe UI:** 100% safe DOM rendering (`textContent` / `createElement` — zero `innerHTML`), custom HTML confirmation modals (preventing broken native `window.confirm` in Android WebView), and `Double-Submit` form guards.
+- **Automated WhatsApp Delivery:** Integrated with a local **Termux** bridge featuring an `expiresAt` TTL (12 hours) to prevent delayed midnight broadcasts after extended offline outages.
+
+---
+
+## Deployment Configuration
+
+Before packaging any client (`*/index.html`) into an Android APK for a school deployment, configure `APP_CONFIG`:
+
+```javascript
+const APP_CONFIG = {
+  API_URL: "[https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec](https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec)",
+  SCHOOL_ID: "YOUR_SCHOOL_ID",
+  APP_ROLE: "PRINCIPAL",
+  APP_VERSION: "1.7.0"
+};
