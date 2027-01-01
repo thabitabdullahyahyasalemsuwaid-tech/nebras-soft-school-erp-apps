@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>نبراس سوفت — بوابة أولياء الأمور</title>
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --accent: #0f766e;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --success: #16a34a;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 12px;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 78px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Top Header */
+    .topbar {
+      background: var(--primary-dark);
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .topbar-title h1 { font-size: 16px; font-weight: 700; }
+    .topbar-title span { font-size: 12px; opacity: 0.85; display: block; margin-top: 2px; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; }
+    .dot.offline { background: #f87171; }
+    .dot.syncing { background: #fbbf24; }
+
+    /* Banners */
+    .banner { padding: 10px 14px; font-size: 13px; font-weight: 600; text-align: center; }
+    .banner.warn { background: #fef3c7; color: #92400e; border-bottom: 1px solid #fde68a; }
+    .banner.danger { background: #fee2e2; color: #991b1b; border-bottom: 1px solid #fecaca; }
+    .banner.info { background: #dbeafe; color: #1e40af; border-bottom: 1px solid #bfdbfe; }
+
+    /* Container & Cards */
+    .container { max-width: 720px; margin: 0 auto; padding: 14px; }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-title { font-size: 15px; font-weight: 700; color: var(--primary-dark); }
+
+    /* Login */
+    .login-wrap { max-width: 400px; margin: 48px auto; padding: 16px; }
+    .login-brand { text-align: center; margin-bottom: 24px; }
+
+    .login-badge {
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      background: var(--primary-dark);
+      color: #fff;
+      font-size: 24px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    /* Forms */
+    .form-group { margin-bottom: 12px; }
+    .form-label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+
+    .textarea { resize: vertical; min-height: 76px; }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary-dark); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-outline { background: #fff; color: var(--primary-dark); border: 1px solid var(--primary-dark); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .btn-block { width: 100%; }
+
+    /* Stats Grids */
+    .stats-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stats-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .stat-val { font-size: 16px; font-weight: 800; color: var(--primary-dark); }
+    .stat-val.green { color: var(--success); }
+    .stat-val.red { color: var(--danger); }
+    .stat-val.warn { color: var(--warning); }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* List Rows */
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      background: #fff;
+    }
+
+    .item-info { flex: 1; min-width: 0; }
+    .item-title { font-size: 14px; font-weight: 700; }
+    .item-sub { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+
+    .mono-badge {
+      display: inline-block;
+      background: #e0e7ff;
+      color: #1e3a8a;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-top: 4px;
+      font-family: monospace;
+    }
+
+    .tag { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+    .tag-ok { background: #dcfce7; color: #166534; }
+    .tag-warn { background: #fef3c7; color: #92400e; }
+    .tag-bad { background: #fee2e2; color: #991b1b; }
+    .tag-info { background: #dbeafe; color: #1e40af; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px;
+      z-index: 50;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 6px 8px;
+      position: relative;
+    }
+
+    .nav-btn.active { color: var(--primary-dark); }
+
+    .badge-count {
+      position: absolute;
+      top: 0;
+      left: 2px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 999px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 100;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+      max-width: 90%;
+      text-align: center;
+    }
+
+    /* Modals (WebView Safe) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 16px;
+    }
+
+    .modal-box {
+      background: #fff;
+      border-radius: 14px;
+      padding: 20px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; color: var(--primary-dark); }
+    .modal-msg { font-size: 14px; color: var(--text); line-height: 1.6; margin-bottom: 16px; }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+    .receipt-box {
+      border: 2px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 14px;
+      background: #f8fafc;
+      margin-bottom: 14px;
+    }
+
+    .receipt-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 5px 0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .receipt-line:last-child { border-bottom: none; }
+  </style>
+</head>
+<body>
+
+  <!-- Login View -->
+  <div id="loginView" class="login-wrap">
+    <div class="login-brand">
+      <div class="login-badge">و</div>
+      <h2 style="font-size:19px; color:#1e3a8a;">بوابة أولياء الأمور</h2>
+      <p style="font-size:13px; color:#64748b; margin-top:4px;">نبراس سوفت — متابعة الأبناء (v1.1.1)</p>
+    </div>
+
+    <div class="card">
+      <form id="loginForm">
+        <div class="form-group">
+          <label class="form-label" for="usernameInput">رقم الهاتف / اسم المستخدم</label>
+          <input id="usernameInput" class="input" type="text" required autocomplete="username" placeholder="مثال: 777123456" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="passwordInput">كلمة المرور</label>
+          <input id="passwordInput" class="input" type="password" required autocomplete="current-password" placeholder="••••••••" />
+        </div>
+        <button id="loginBtn" type="submit" class="btn btn-primary btn-block">تسجيل الدخول</button>
+      </form>
+      <p id="loginError" class="hidden" style="color:#dc2626; font-size:13px; margin-top:10px; text-align:center; font-weight:600;"></p>
+    </div>
+  </div>
+
+  <!-- Main App View -->
+  <div id="appView" class="hidden">
+    <header class="topbar">
+      <div class="topbar-title">
+        <h1>بوابة ولي الأمر</h1>
+        <span id="headerSubtitle">ولي الأمر</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <div id="netStatus" class="status-pill">
+          <span id="netDot" class="dot"></span>
+          <span id="netText">متصل</span>
+        </div>
+        <button id="logoutBtn" class="btn btn-sm" style="background:rgba(255,255,255,0.16); color:#fff;">خروج</button>
+      </div>
+    </header>
+
+    <div id="systemBanner" class="banner hidden"></div>
+
+    <main class="container">
+      <!-- Child Switcher Card -->
+      <div class="card" style="padding:12px 14px;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div style="flex:1;">
+            <label class="form-label" for="childSelect" style="margin-bottom:4px; font-size:12px;">الطالب / الابن</label>
+            <select id="childSelect" class="select"></select>
+          </div>
+          <div style="padding-top:18px;">
+            <button id="refreshBtn" class="btn btn-sm btn-outline">تحديث</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 1: Grades & Report Card -->
+      <section id="tabGrades">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">النتائج والدرجات الدراسية</span>
+            <span id="childClassBadge" class="mono-badge">الصف</span>
+          </div>
+          <div class="stats-grid-3" id="gradesSummary"></div>
+          <div id="gradesList"></div>
+        </div>
+      </section>
+
+      <!-- Tab 2: Attendance -->
+      <section id="tabAttendance" class="hidden">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">سجل الحضور والغياب</span>
+          </div>
+          <div class="stats-grid-4" id="attendanceStats"></div>
+          <div id="attendanceList"></div>
+        </div>
+      </section>
+
+      <!-- Tab 3: Fees & Receipts -->
+      <section id="tabFees" class="hidden">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">الرسوم الدراسية</span>
+          </div>
+          <div class="stats-grid-3" id="feesStats"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">الإيصالات الرسمية المسجلة</span>
+          </div>
+          <div id="receiptsList"></div>
+        </div>
+      </section>
+
+      <!-- Tab 4: Notifications & Excuses -->
+      <section id="tabMessages" class="hidden">
+        <div id="pendingQueueCard" class="card hidden" style="border-color:#fde68a; background:#fffbeb;">
+          <div class="card-header">
+            <span class="card-title" style="color:#92400e;">رسائل معلّقة بانتظار الإرسال</span>
+            <button id="syncNowBtn" class="btn btn-sm btn-accent">إرسال الآن</button>
+          </div>
+          <div id="pendingQueueList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">إرسال عذر غياب أو ملاحظة للإدارة</span>
+          </div>
+          <form id="excuseForm">
+            <div class="form-group">
+              <label class="form-label" for="excuseDateInput">التاريخ</label>
+              <input id="excuseDateInput" class="input" type="date" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="excuseTextInput">نص العذر أو الملاحظة</label>
+              <textarea id="excuseTextInput" class="textarea" required placeholder="مثال: نعتذر عن غياب الطالب اليوم لظرف صحي..."></textarea>
+            </div>
+            <button id="submitExcuseBtn" type="submit" class="btn btn-accent btn-block">إرسال للإدارة</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">إشعارات المدرسة</span>
+          </div>
+          <div id="noticesList"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="tabGrades"><span>الدرجات</span></button>
+      <button class="nav-btn" data-tab="tabAttendance"><span>الحضور</span></button>
+      <button class="nav-btn" data-tab="tabFees"><span>الرسوم</span></button>
+      <button class="nav-btn" data-tab="tabMessages">
+        <span>التواصل</span>
+        <span id="queueBadge" class="badge-count hidden">0</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Confirm Modal -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div id="modalTitle" class="modal-title">تأكيد</div>
+      <div id="modalMsg" class="modal-msg"></div>
+      <div class="modal-actions">
+        <button id="modalCancelBtn" class="btn btn-outline btn-sm">إلغاء</button>
+        <button id="modalConfirmBtn" class="btn btn-primary btn-sm">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Receipt Modal -->
+  <div id="receiptBackdrop" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-title" style="text-align:center;">تفاصيل إيصال السداد</div>
+      <div id="receiptBody" class="receipt-box"></div>
+      <div class="modal-actions">
+        <button id="closeReceiptBtn" class="btn btn-primary btn-block">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    "use strict";
+
+    // ==========================================
+    // 1. DEPLOYMENT CONFIGURATION
+    // ==========================================
+    const APP_CONFIG = {
+      API_URL: "https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec",
+      SCHOOL_ID: "YOUR_SCHOOL_ID",
+      APP_ROLE: "PARENT",
+      APP_VERSION: "1.1.1",
+      REQUEST_TIMEOUT_MS: 15000,
+      CURRENCY: "ر.ي"
+    };
+
+    const STORAGE_KEYS = {
+      SESSION: "nebras_parent_session_v1_" + APP_CONFIG.SCHOOL_ID,
+      QUEUE: "nebras_parent_queue_v1_" + APP_CONFIG.SCHOOL_ID
+    };
+
+    const PERMANENT_REJECT_STATUSES = new Set([400, 403, 404, 422, 423]);
+
+    // ==========================================
+    // 2. STATE & MEMORY ISOLATION
+    // ==========================================
+    let state = {
+      session: null,
+      children: [],
+      selectedChildId: "",
+      notices: [],
+      isSyncing: false,
+      activeTab: "tabGrades"
+    };
+
+    function resetMemoryState() {
+      state.children = [];
+      state.selectedChildId = "";
+      state.notices = [];
+      $("excuseTextInput").value = "";
+      $("passwordInput").value = "";
+      showBanner("", "");
+    }
+
+    // ==========================================
+    // 3. CSPRNG, PRECISION MATH & WEBVIEW HELPERS
+    // ==========================================
+    function fmtVal(v) {
+      return (v === null || v === undefined || v === "") ? "—" : String(v);
+    }
+
+    function roundMoney(n) {
+      return Math.round((Number(n) || 0) * 100) / 100;
+    }
+
+    function fmtMoney(n) {
+      return roundMoney(n).toLocaleString("en-US") + " " + APP_CONFIG.CURRENCY;
+    }
+
+    function secureRandomInt(min, max) {
+      const range = max - min + 1;
+      if (window.crypto && window.crypto.getRandomValues) {
+        const arr = new Uint32Array(1);
+        window.crypto.getRandomValues(arr);
+        return min + (arr[0] % range);
+      }
+      return min + Math.floor(Math.random() * range);
+    }
+
+    function genIdempotencyKey(action) {
+      return action + "_" + Date.now() + "_" + secureRandomInt(100000, 999999);
+    }
+
+    function getTodayISO() {
+      const d = new Date();
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+
+    function getDataCacheKey() {
+      const user = state.session ? state.session.username : "anon";
+      return "nebras_parent_data_" + APP_CONFIG.SCHOOL_ID + "_" + user;
+    }
+
+    // ==========================================
+    // 4. SAFE DOM HELPERS (ZERO innerHTML)
+    // ==========================================
+    function $(id) { return document.getElementById(id); }
+
+    function clearEl(node) {
+      while (node.firstChild) node.removeChild(node.firstChild);
+    }
+
+    function createEl(tag, opts, children) {
+      const node = document.createElement(tag);
+      if (opts) {
+        if (opts.className) node.className = opts.className;
+        if (opts.text !== undefined) node.textContent = String(opts.text);
+        if (opts.attrs) {
+          Object.keys(opts.attrs).forEach(function (k) { node.setAttribute(k, opts.attrs[k]); });
+        }
+        if (opts.on) {
+          Object.keys(opts.on).forEach(function (ev) { node.addEventListener(ev, opts.on[ev]); });
+        }
+      }
+      if (Array.isArray(children)) {
+        children.forEach(function (ch) { if (ch) node.appendChild(ch); });
+      }
+      return node;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { t.classList.add("hidden"); }, 3400);
+    }
+
+    function showBanner(msg, type) {
+      const b = $("systemBanner");
+      if (!msg) {
+        b.classList.add("hidden");
+        b.textContent = "";
+        return;
+      }
+      b.className = "banner " + (type || "info");
+      b.textContent = msg;
+      b.classList.remove("hidden");
+    }
+
+    function showConfirm(title, message) {
+      return new Promise(function (resolve) {
+        $("modalTitle").textContent = title;
+        $("modalMsg").textContent = message;
+        $("modalBackdrop").classList.remove("hidden");
+
+        function cleanup(result) {
+          $("modalBackdrop").classList.add("hidden");
+          $("modalConfirmBtn").removeEventListener("click", onOk);
+          $("modalCancelBtn").removeEventListener("click", onCancel);
+          resolve(result);
+        }
+        function onOk() { cleanup(true); }
+        function onCancel() { cleanup(false); }
+
+        $("modalConfirmBtn").addEventListener("click", onOk);
+        $("modalCancelBtn").addEventListener("click", onCancel);
+      });
+    }
+
+    function showReceiptModal(rec, studentName) {
+      const body = $("receiptBody");
+      clearEl(body);
+      const methodMap = { CASH: "نقداً", TRANSFER: "تحويل", CHECK: "شيك" };
+      [
+        ["رقم الإيصال", fmtVal(rec.receiptNo)],
+        ["التاريخ", fmtVal(rec.date)],
+        ["اسم الطالب", fmtVal(studentName)],
+        ["المبلغ المدفوع", fmtMoney(rec.amount)],
+        ["طريقة الدفع", methodMap[rec.method] || fmtVal(rec.method)],
+        ["ملاحظات", fmtVal(rec.note)]
+      ].forEach(function (r) {
+        body.appendChild(createEl("div", { className: "receipt-line" }, [
+          createEl("span", { text: r[0], attrs: { style: "color:#64748b;" } }),
+          createEl("strong", { text: r[1] })
+        ]));
+      });
+      $("receiptBackdrop").classList.remove("hidden");
+    }
+
+    $("closeReceiptBtn").addEventListener("click", function () {
+      $("receiptBackdrop").classList.add("hidden");
+    });
+
+    function guardButton(btn, ms) {
+      btn.disabled = true;
+      setTimeout(function () { btn.disabled = false; }, ms || 1200);
+    }
+
+    // ==========================================
+    // 5. STORAGE & QUEUE (STRICT FIFO + SNAPSHOT MERGE)
+    // ==========================================
+    function readJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    function writeJSON(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
+    }
+
+    function saveLocalCache() {
+      writeJSON(getDataCacheKey(), {
+        children: state.children,
+        notices: state.notices
+      });
+    }
+
+    function getUserQueue() {
+      if (!state.session) return [];
+      const all = readJSON(STORAGE_KEYS.QUEUE, []);
+      return all.filter(function (item) { return item.ownerUser === state.session.username; });
+    }
+
+    function enqueueOperation(action, payload) {
+      if (!state.session) return;
+      const all = readJSON(STORAGE_KEYS.QUEUE, []);
+      all.push({
+        idempotencyKey: genIdempotencyKey(action),
+        ownerUser: state.session.username,
+        action: action,
+        payload: payload,
+        createdAt: new Date().toISOString()
+      });
+      writeJSON(STORAGE_KEYS.QUEUE, all);
+      updateQueueUI();
+      if (navigator.onLine) syncQueue();
+    }
+
+    function updateQueueUI() {
+      const q = getUserQueue();
+      const badge = $("queueBadge");
+      const card = $("pendingQueueCard");
+      const listEl = $("pendingQueueList");
+
+      if (q.length > 0) {
+        badge.textContent = String(q.length);
+        badge.classList.remove("hidden");
+        card.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+        card.classList.add("hidden");
+      }
+
+      clearEl(listEl);
+      q.forEach(function (item) {
+        const notePreview = (item.payload && item.payload.note) ? item.payload.note : item.action;
+        const dt = (item.payload && item.payload.date) ? item.payload.date : item.createdAt.slice(0, 10);
+        listEl.appendChild(createEl("div", { className: "item-row" }, [
+          createEl("div", { className: "item-info" }, [
+            createEl("div", { className: "item-title", text: notePreview }),
+            createEl("span", { className: "mono-badge", text: dt })
+          ]),
+          createEl("span", { className: "tag tag-warn", text: "بانتظار الإرسال" })
+        ]));
+      });
+    }
+
+    $("syncNowBtn").addEventListener("click", function () {
+      if (!navigator.onLine) {
+        showToast("أنت غير متصل بالإنترنت حالياً");
+        return;
+      }
+      syncQueue();
+    });
+
+    // ==========================================
+    // 6. HARDENED API CLIENT + TRANSPARENT REJECTIONS
+    // ==========================================
+    async function apiCall(action, payload, idempotencyKey) {
+      const controller = new AbortController();
+      const timer = setTimeout(function () { controller.abort(); }, APP_CONFIG.REQUEST_TIMEOUT_MS);
+
+      const body = {
+        schoolId: APP_CONFIG.SCHOOL_ID,
+        appRole: APP_CONFIG.APP_ROLE,
+        appVersion: APP_CONFIG.APP_VERSION,
+        action: action,
+        sessionToken: state.session ? state.session.sessionToken : "",
+        idempotencyKey: idempotencyKey || genIdempotencyKey(action),
+        payload: payload || {}
+      };
+
+      try {
+        const res = await fetch(APP_CONFIG.API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(body),
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (_) {
+          throw { status: 502, message: "استجابة غير صالحة من الخادم" };
+        }
+
+        if (data.status === 401) {
+          handleSessionExpired();
+          throw { status: 401, message: "انتهت الجلسة، يرجى تسجيل الدخول مجدداً" };
+        }
+        if (data.status === 402) {
+          showBanner("تنبيه: خدمة المدرسة متوقفة مؤقتاً. يرجى مراجعة الإدارة.", "danger");
+          throw { status: 402, message: data.message || "الخدمة متوقفة" };
+        }
+        if (data.status === 423) {
+          showBanner("البوابة مقفلة مؤقتاً من قبل إدارة المدرسة (423).", "warn");
+          throw { status: 423, message: data.message || "البوابة مقفلة" };
+        }
+        if (!data.ok) {
+          throw { status: data.status || 400, message: data.message || "تعذر تنفيذ العملية" };
+        }
+        return data;
+      } catch (err) {
+        clearTimeout(timer);
+        if (err && err.name === "AbortError") {
+          throw { status: 408, message: "انتهت مهلة الاتصال بالخادم (15 ثانية)" };
+        }
+        throw err;
+      }
+    }
+
+    async function syncQueue() {
+      if (state.isSyncing || !navigator.onLine || !state.session) return;
+      const snapshot = getUserQueue();
+      if (snapshot.length === 0) return;
+
+      state.isSyncing = true;
+      updateNetIndicator();
+
+      const completedKeys = new Set();
+      let failedCount = 0;
+      let rejectedCount = 0;
+
+      for (let i = 0; i < snapshot.length; i++) {
+        const item = snapshot[i];
+        try {
+          await apiCall(item.action, item.payload, item.idempotencyKey);
+          completedKeys.add(item.idempotencyKey);
+        } catch (err) {
+          const st = err ? err.status : 0;
+          if (PERMANENT_REJECT_STATUSES.has(st)) {
+            completedKeys.add(item.idempotencyKey);
+            rejectedCount++;
+          } else {
+            failedCount++;
+            break;
+          }
+        }
+      }
+
+      const latestAll = readJSON(STORAGE_KEYS.QUEUE, []);
+      const remaining = latestAll.filter(function (op) { return !completedKeys.has(op.idempotencyKey); });
+      writeJSON(STORAGE_KEYS.QUEUE, remaining);
+
+      state.isSyncing = false;
+      updateNetIndicator();
+      updateQueueUI();
+
+      if (rejectedCount > 0) {
+        showToast("تعذر قبول " + rejectedCount + " رسالة من الإدارة (تحقق من حالة البوابة أو البيانات)");
+      } else if (completedKeys.size > 0 && failedCount === 0) {
+        showToast("تم إرسال رسائلك المعلّقة للإدارة بنجاح");
+      } else if (failedCount > 0) {
+        showToast("تعذر الإرسال مؤقتاً، ستُعاد المحاولة عند استقرار الاتصال");
+      }
+    }
+
+    // ==========================================
+    // 7. AUTHENTICATION & BOOTSTRAP
+    // ==========================================
+    function handleSessionExpired() {
+      state.session = null;
+      resetMemoryState();
+      localStorage.removeItem(STORAGE_KEYS.SESSION);
+      $("appView").classList.add("hidden");
+      $("loginView").classList.remove("hidden");
+      showToast("انتهت الجلسة، يرجى تسجيل الدخول");
+    }
+
+    $("loginForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const btn = $("loginBtn");
+      const errEl = $("loginError");
+      errEl.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "جاري التحقق...";
+
+      try {
+        const res = await apiCall("LOGIN", {
+          username: $("usernameInput").value.trim(),
+          password: $("passwordInput").value
+        });
+        $("passwordInput").value = "";
+        state.session = {
+          username: res.user.username,
+          fullName: res.user.fullName || res.user.username,
+          sessionToken: res.sessionToken
+        };
+        writeJSON(STORAGE_KEYS.SESSION, state.session);
+        enterApp();
+      } catch (err) {
+        errEl.textContent = (err && err.message) ? err.message : "فشل تسجيل الدخول";
+        errEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "تسجيل الدخول";
+      }
+    });
+
+    $("logoutBtn").addEventListener("click", async function () {
+      const ok = await showConfirm("تسجيل الخروج", "هل تريد تسجيل الخروج من بوابة ولي الأمر؟");
+      if (!ok) return;
+      state.session = null;
+      resetMemoryState();
+      localStorage.removeItem(STORAGE_KEYS.SESSION);
+      $("appView").classList.add("hidden");
+      $("loginView").classList.remove("hidden");
+    });
+
+    async function enterApp() {
+      $("loginView").classList.add("hidden");
+      $("appView").classList.remove("hidden");
+      $("headerSubtitle").textContent = state.session.fullName;
+      $("excuseDateInput").value = getTodayISO();
+
+      updateNetIndicator();
+      updateQueueUI();
+      loadLocalCache();
+      renderAll();
+
+      if (navigator.onLine) {
+        await syncQueue();
+        await fetchParentDashboard();
+      }
+    }
+
+    function loadLocalCache() {
+      const cache = readJSON(getDataCacheKey(), null);
+      if (cache) {
+        state.children = cache.children || [];
+        state.notices = cache.notices || [];
+        state.selectedChildId = state.children.length > 0 ? state.children[0].studentId : "";
+      } else {
+        resetMemoryState();
+      }
+    }
+
+    async function fetchParentDashboard() {
+      if (!navigator.onLine) return false;
+      try {
+        const res = await apiCall("GET_PARENT_DASHBOARD", {});
+        state.children = res.children || [];
+        state.notices = res.notices || [];
+        if (state.children.length > 0) {
+          const exists = state.children.some(function (c) { return c.studentId === state.selectedChildId; });
+          if (!exists) state.selectedChildId = state.children[0].studentId;
+        } else {
+          state.selectedChildId = "";
+        }
+        saveLocalCache();
+        renderAll();
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    $("refreshBtn").addEventListener("click", async function () {
+      if (!navigator.onLine) {
+        showToast("أنت غير متصل بالإنترنت حالياً");
+        return;
+      }
+      guardButton($("refreshBtn"), 1500);
+      await syncQueue();
+      const ok = await fetchParentDashboard();
+      if (ok) showToast("تم تحديث بيانات الأبناء بنجاح");
+    });
+
+    // ==========================================
+    // 8. RENDERING
+    // ==========================================
+    function getSelectedChild() {
+      return state.children.find(function (c) { return c.studentId === state.selectedChildId; }) || null;
+    }
+
+    function renderAll() {
+      populateChildSelector();
+      renderGrades();
+      renderAttendance();
+      renderFees();
+      renderNotices();
+    }
+
+    function populateChildSelector() {
+      const sel = $("childSelect");
+      clearEl(sel);
+      if (state.children.length === 0) {
+        sel.appendChild(createEl("option", { text: "لا يوجد أبناء مسجلون", attrs: { value: "" } }));
+        return;
+      }
+      state.children.forEach(function (c) {
+        const opt = createEl("option", {
+          text: c.studentName + " — " + (c.className || ""),
+          attrs: { value: c.studentId }
+        });
+        if (c.studentId === state.selectedChildId) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    $("childSelect").addEventListener("change", function (e) {
+      state.selectedChildId = e.target.value;
+      renderGrades();
+      renderAttendance();
+      renderFees();
+    });
+
+    function renderGrades() {
+      const child = getSelectedChild();
+      const sumEl = $("gradesSummary");
+      const listEl = $("gradesList");
+      clearEl(sumEl);
+      clearEl(listEl);
+
+      if (!child) {
+        $("childClassBadge").textContent = "—";
+        listEl.appendChild(createEl("p", {
+          text: "لا توجد بيانات درجات متاحة حالياً.",
+          attrs: { style: "text-align:center; color:#64748b; padding:16px 0; font-size:13px;" }
+        }));
+        return;
+      }
+
+      $("childClassBadge").textContent = child.className || "";
+      const grades = child.grades || [];
+      let totalGot = 0, totalMax = 0;
+
+      grades.forEach(function (g) {
+        if (g.totalScore !== null && g.totalScore !== undefined && g.totalScore !== "") {
+          totalGot += Number(g.totalScore);
+          totalMax += Number(g.maxTotal || 100);
+        }
+      });
+
+      const pct = totalMax > 0 ? Math.round((totalGot / totalMax) * 1000) / 10 : 0;
+
+      [
+        { val: String(grades.length), lbl: "عدد المواد", cls: "" },
+        { val: totalMax > 0 ? (pct + "%") : "—", lbl: "المعدل العام", cls: totalMax > 0 ? (pct >= 50 ? "green" : "red") : "" },
+        { val: totalMax > 0 ? (totalGot + "/" + totalMax) : "—", lbl: "المجموع", cls: "" }
+      ].forEach(function (it) {
+        sumEl.appendChild(createEl("div", { className: "stat-box" }, [
+          createEl("div", { className: "stat-val " + it.cls, text: it.val }),
+          createEl("div", { className: "stat-lbl", text: it.lbl })
+        ]));
+      });
+
+      if (grades.length === 0) {
+        listEl.appendChild(createEl("p", {
+          text: "لم تُعتمد درجات لهذا الفصل بعد.",
+          attrs: { style: "text-align:center; color:#64748b; padding:14px 0; font-size:13px;" }
+        }));
+        return;
+      }
+
+      grades.forEach(function (g) {
+        const isPending = (g.totalScore === null || g.totalScore === undefined || g.totalScore === "");
+        const max = Number(g.maxTotal || 100);
+        let badgeCls = "tag tag-info";
+        let badgeTxt = "قيد الرصد";
+
+        if (!isPending) {
+          const score = Number(g.totalScore);
+          const passed = score >= (max / 2);
+          badgeCls = "tag " + (passed ? "tag-ok" : "tag-bad");
+          badgeTxt = score + " / " + max;
+        }
+
+        listEl.appendChild(createEl("div", { className: "item-row" }, [
+          createEl("div", { className: "item-info" }, [
+            createEl("div", { className: "item-title", text: g.subjectName || "مادة" }),
+            createEl("div", {
+              className: "item-sub",
+              text: "أعمال: " + fmtVal(g.workScore) + " | نهائي: " + fmtVal(g.finalScore)
+            })
+          ]),
+          createEl("span", { className: badgeCls, text: badgeTxt })
+        ]));
+      });
+    }
+
+    function renderAttendance() {
+      const child = getSelectedChild();
+      const statsEl = $("attendanceStats");
+      const listEl = $("attendanceList");
+      clearEl(statsEl);
+      clearEl(listEl);
+
+      const records = (child && child.attendance) ? child.attendance : [];
+      let present = 0, absent = 0, late = 0, excused = 0;
+
+      records.forEach(function (r) {
+        if (r.status === "PRESENT") present++;
+        else if (r.status === "ABSENT") absent++;
+        else if (r.status === "LATE") late++;
+        else if (r.status === "EXCUSED") excused++;
+      });
+
+      [
+        { val: present, lbl: "حاضر", cls: "green" },
+        { val: absent, lbl: "غائب", cls: "red" },
+        { val: late, lbl: "متأخر", cls: "warn" },
+        { val: excused, lbl: "مستأذن", cls: "" }
+      ].forEach(function (it) {
+        statsEl.appendChild(createEl("div", { className: "stat-box" }, [
+          createEl("div", { className: "stat-val " + it.cls, text: it.val }),
+          createEl("div", { className: "stat-lbl", text: it.lbl })
+        ]));
+      });
+
+      if (records.length === 0) {
+        listEl.appendChild(createEl("p", {
+          text: "لا توجد سجلات حضور مسجلة.",
+          attrs: { style: "text-align:center; color:#64748b; padding:14px 0; font-size:13px;" }
+        }));
+        return;
+      }
+
+      const stMap = {
+        PRESENT: { cls: "tag tag-ok", txt: "حاضر" },
+        ABSENT: { cls: "tag tag-bad", txt: "غائب" },
+        LATE: { cls: "tag tag-warn", txt: "متأخر" },
+        EXCUSED: { cls: "tag tag-info", txt: "مستأذن" }
+      };
+
+      records.forEach(function (r) {
+        const info = stMap[r.status] || { cls: "tag tag-info", txt: fmtVal(r.status) };
+        listEl.appendChild(createEl("div", { className: "item-row" }, [
+          createEl("div", { className: "item-info" }, [
+            createEl("div", { className: "item-title", text: fmtVal(r.date) }),
+            createEl("div", { className: "item-sub", text: r.note || "" })
+          ]),
+          createEl("span", { className: info.cls, text: info.txt })
+        ]));
+      });
+    }
+
+    function renderFees() {
+      const child = getSelectedChild();
+      const statsEl = $("feesStats");
+      const listEl = $("receiptsList");
+      clearEl(statsEl);
+      clearEl(listEl);
+
+      const total = roundMoney(child ? child.totalFees : 0);
+      const paid = roundMoney(child ? child.paidFees : 0);
+      const rem = roundMoney(Math.max(0, total - paid));
+
+      [
+        { val: fmtMoney(total), lbl: "إجمالي الرسوم", cls: "" },
+        { val: fmtMoney(paid), lbl: "المدفوع", cls: "green" },
+        { val: fmtMoney(rem), lbl: "المتبقي", cls: rem > 0 ? "red" : "green" }
+      ].forEach(function (it) {
+        statsEl.appendChild(createEl("div", { className: "stat-box" }, [
+          createEl("div", { className: "stat-val " + it.cls, text: it.val }),
+          createEl("div", { className: "stat-lbl", text: it.lbl })
+        ]));
+      });
+
+      const receipts = (child && child.receipts) ? child.receipts : [];
+      if (receipts.length === 0) {
+        listEl.appendChild(createEl("p", {
+          text: "لا توجد إيصالات سداد مسجلة.",
+          attrs: { style: "text-align:center; color:#64748b; padding:14px 0; font-size:13px;" }
+        }));
+        return;
+      }
+
+      receipts.forEach(function (r) {
+        listEl.appendChild(createEl("div", {
+          className: "item-row",
+          attrs: { style: "cursor:pointer;" },
+          on: { click: function () { showReceiptModal(r, child.studentName); } }
+        }, [
+          createEl("div", { className: "item-info" }, [
+            createEl("div", { className: "item-title", text: fmtVal(r.date) }),
+            createEl("span", { className: "mono-badge", text: fmtVal(r.receiptNo) })
+          ]),
+          createEl("strong", { text: fmtMoney(r.amount), attrs: { style: "color:#16a34a; font-size:13px;" } })
+        ]));
+      });
+    }
+
+    function renderNotices() {
+      const listEl = $("noticesList");
+      clearEl(listEl);
+
+      if (state.notices.length === 0) {
+        listEl.appendChild(createEl("p", {
+          text: "لا توجد إشعارات من المدرسة حالياً.",
+          attrs: { style: "text-align:center; color:#64748b; padding:14px 0; font-size:13px;" }
+        }));
+        return;
+      }
+
+      state.notices.forEach(function (n) {
+        listEl.appendChild(createEl("div", { className: "item-row" }, [
+          createEl("div", { className: "item-info" }, [
+            createEl("div", { className: "item-title", text: n.title || "إشعار مدرسي" }),
+            createEl("div", { className: "item-sub", text: n.body || "" }),
+            createEl("span", { className: "mono-badge", text: n.date || "" })
+          ])
+        ]));
+      });
+    }
+
+    // ==========================================
+    // 9. SUBMIT EXCUSE / NOTE (OFFLINE SAFE)
+    // ==========================================
+    $("excuseForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const child = getSelectedChild();
+      if (!child) {
+        showToast("اختر الطالب أولاً");
+        return;
+      }
+
+      const date = $("excuseDateInput").value;
+      const text = $("excuseTextInput").value.trim();
+      if (!date || !text) {
+        showToast("أدخل التاريخ ونص العذر أو الملاحظة");
+        return;
+      }
+
+      const ok = await showConfirm(
+        "إرسال عذر / ملاحظة",
+        "سيتم إرسال الرسالة بخصوص الطالب «" + child.studentName + "» إلى إدارة المدرسة. هل تريد المتابعة؟"
+      );
+      if (!ok) return;
+
+      guardButton($("submitExcuseBtn"), 1500);
+      enqueueOperation("SUBMIT_PARENT_EXCUSE", {
+        studentId: child.studentId,
+        date: date,
+        note: text
+      });
+      $("excuseTextInput").value = "";
+      showToast(navigator.onLine ? "تم إرسال الرسالة للإدارة بنجاح" : "تم حفظ الرسالة وستُرسل فور عودة الإنترنت");
+    });
+
+    // ==========================================
+    // 10. NAVIGATION & NETWORK
+    // ==========================================
+    document.querySelectorAll(".nav-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const target = btn.getAttribute("data-tab");
+        state.activeTab = target;
+        ["tabGrades", "tabAttendance", "tabFees", "tabMessages"].forEach(function (id) {
+          $(id).classList.toggle("hidden", id !== target);
+        });
+        document.querySelectorAll(".nav-btn").forEach(function (b) {
+          b.classList.toggle("active", b === btn);
+        });
+        if (target === "tabMessages") updateQueueUI();
+      });
+    });
+
+    function updateNetIndicator() {
+      const dot = $("netDot");
+      const txt = $("netText");
+      if (state.isSyncing) {
+        dot.className = "dot syncing";
+        txt.textContent = "مزامنة...";
+      } else if (navigator.onLine) {
+        dot.className = "dot";
+        txt.textContent = "متصل";
+      } else {
+        dot.className = "dot offline";
+        txt.textContent = "أوفلاين";
+      }
+    }
+
+    window.addEventListener("online", function () {
+      updateNetIndicator();
+      syncQueue();
+    });
+    window.addEventListener("offline", updateNetIndicator);
+
+    // ==========================================
+    // 11. INIT
+    // ==========================================
+    (function init() {
+      const saved = readJSON(STORAGE_KEYS.SESSION, null);
+      if (saved && saved.sessionToken) {
+        state.session = saved;
+        enterApp();
+      }
+    })();
+  </script>
+</body>
+</html>
