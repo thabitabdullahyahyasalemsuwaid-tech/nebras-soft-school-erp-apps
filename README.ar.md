@@ -4,7 +4,7 @@
 
 # نبراس سوفت — منظومة إدارة مدرسية متعددة المستأجرين وتعمل دون إنترنت (5 تطبيقات)
 
-![License](https://img.shields.io/badge/License-MIT-22c55e)
+![License](https://img.shields.io/badge/License-All%20Rights%20Reserved-dc2626)
 ![Architecture](https://img.shields.io/badge/Architecture-Offline--First-10b981)
 ![Security](https://img.shields.io/badge/Security-Zero--Trust-0f172a)
 ![Stack](https://img.shields.io/badge/Stack-HTML5%20%7C%20Vanilla%20JS%20%7C%20Android%20WebView-2563eb)
@@ -14,7 +14,7 @@
 منظومة إدارة مدرسية جاهزة للإنتاج، مبنية وفق معمارية **انعدام الثقة (Zero-Trust)** و**العمل دون إنترنت أولاً (Offline-First)** لتعمل بموثوقية عالية في البيئات ذات الاتصال الضعيف والإنترنت غير المستقر. تتكون من خمسة تطبيقات مستقلة ومعزولة حسب الدور، مبنية بملفات HTML5/CSS3/Vanilla JS أحادية الملف ومغلّفة كتطبيقات Android APK خفيفة، ومدعومة ببنية تحتية سحابية مجانية بلا خوادم (**Google Apps Script**، و**Firebase Realtime Database**، وجسر أتمتة واتساب عبر **Termux**).
 
 > **مستودع الخادم الخلفي والأتمتة:** [`nebras-soft-school-erp-backend`](https://github.com/thabitabdullahyahyasalemsuwaid-tech/nebras-soft-school-erp-backend)  
-> **أحدث إصدار رسمي:** `v1.0.0` | **الرخصة:** [MIT](LICENSE)
+> **أحدث إصدار رسمي:** `v1.0.0` | **الرخصة:** جميع الحقوق محفوظة (للمراجعة الأكاديمية فقط)
 
 ---
 
@@ -90,6 +90,7 @@ const APP_CONFIG = {
 
 ---
 
-## الرخصة
+## الرخصة والملكية الفكرية
 
-هذا المشروع مرخّص بموجب **رخصة MIT** — راجع ملف [LICENSE](LICENSE) للتفاصيل.
+**جميع الحقوق محفوظة © 2027 ثابت عبدالله سويد.**  
+هذا المستودع منشور حصراً لأغراض **التقييم الأكاديمي، ولجان المنح الدراسية، واستعراض الأعمال (Portfolio)**. يُمنع منعاً باتاً نسخ هذا الكود، أو إعادة توزيعه، أو تعديله، أو استخدامه (كلياً أو جزئياً) لأغراض تجارية أو تشغيلية دون إذن خطي صريح من المؤلف.
