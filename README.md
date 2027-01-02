@@ -4,7 +4,7 @@
 
 # Nebras Soft — Multi-Tenant Offline-First School ERP (5-App Ecosystem)
 
-![License](https://img.shields.io/badge/License-MIT-22c55e)
+![License](https://img.shields.io/badge/License-All%20Rights%20Reserved-dc2626)
 ![Architecture](https://img.shields.io/badge/Architecture-Offline--First-10b981)
 ![Security](https://img.shields.io/badge/Security-Zero--Trust-0f172a)
 ![Stack](https://img.shields.io/badge/Stack-HTML5%20%7C%20Vanilla%20JS%20%7C%20Android%20WebView-2563eb)
@@ -14,7 +14,7 @@
 A production-ready, **Zero-Trust**, **Offline-First** School Management Ecosystem engineered to operate reliably in low-connectivity environments with unstable internet access. Built as five role-isolated, single-file HTML5/CSS3/Vanilla JS clients packaged into lightweight Android APKs, backed by a zero-cost serverless infrastructure (**Google Apps Script**, **Firebase Realtime Database**, and a **Termux WhatsApp Automation Bridge**).
 
 > **Backend & Automation Repository:** [`nebras-soft-school-erp-backend`](https://github.com/thabitabdullahyahyasalemsuwaid-tech/nebras-soft-school-erp-backend)  
-> **Latest Official Release:** `v1.0.0` | **License:** [MIT](LICENSE)
+> **Latest Official Release:** `v1.0.0` | **License:** All Rights Reserved (Academic Review Only)
 
 ---
 
@@ -90,6 +90,7 @@ Focus: Computer Science, Cybersecurity, Offline-First Mobile Systems & Serverles
 
 ---
 
-## License
+## License & Intellectual Property
 
-This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
+**All Rights Reserved © 2027 Thabit Abdullah Suwaid.**  
+This repository is published strictly for **academic evaluation, scholarship committees, and portfolio review**. Copying, redistributing, modifying, or using this codebase (in whole or in part) for commercial or production purposes without explicit written permission from the author is strictly prohibited.
