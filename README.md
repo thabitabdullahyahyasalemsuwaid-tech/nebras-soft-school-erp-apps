@@ -4,6 +4,11 @@
 
 # Nebras Soft — Multi-Tenant Offline-First School ERP (5-App Ecosystem)
 
+![License](https://img.shields.io/badge/License-MIT-22c55e)
+![Architecture](https://img.shields.io/badge/Architecture-Offline--First-10b981)
+![Security](https://img.shields.io/badge/Security-Zero--Trust-0f172a)
+![Stack](https://img.shields.io/badge/Stack-HTML5%20%7C%20Vanilla%20JS%20%7C%20Android%20WebView-2563eb)
+
 > *Nebras* (Arabic for "guiding light") is an independent educational software initiative designed and engineered from scratch by **Thabit Suwaid**.
 
 A production-ready, **Zero-Trust**, **Offline-First** School Management Ecosystem engineered to operate reliably in low-connectivity environments with unstable internet access. Built as five role-isolated, single-file HTML5/CSS3/Vanilla JS clients packaged into lightweight Android APKs, backed by a zero-cost serverless infrastructure (**Google Apps Script**, **Firebase Realtime Database**, and a **Termux WhatsApp Automation Bridge**).
